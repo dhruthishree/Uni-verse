@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Uni-Verse</string>
+    <string name="login">Login</string>
+    <string name="signup">Sign Up</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="dont_have_account">Don\'t have an account? Sign up</string>
+    <string name="already_have_account">Already have an account? Login</string>
+    <string name="welcome_back">Welcome Back!</string>
+    <string name="discussion">Discussion Forum</string>
+    <string name="archive">Study Materials</string>
+    <string name="profile">My Profile</string>
+    <string name="chat">Messages</string>
+    <string name="create_post">Create Post</string>
+    <string name="post_title">Title</string>
+    <string name="post_description">Description</string>
+    <string name="submit">Submit</string>
+    <string name="upload">Upload Resource</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="logout">Logout</string>
+    <string name="settings">Settings</string>
+    <string name="about">About</string>
+</resources>
