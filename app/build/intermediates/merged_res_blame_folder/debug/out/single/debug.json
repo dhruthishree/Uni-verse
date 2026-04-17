@@ -1,0 +1,234 @@
+[
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_settings.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_settings.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_gradient_overlay.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/gradient_overlay.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_archive.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_archive.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_chat.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_chat.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_blocked_users.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_blocked_users.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_find_users.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_find_users.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_emergency_contacts.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_emergency_contacts.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_chevron_right.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_chevron_right.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_search.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_search.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_message_sent.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_message_sent.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_chat_list.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_chat_list.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_profile.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_profile.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_gradient.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_gradient.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_signup.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_signup.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_settings.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_message_received.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_message_received.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_maps.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_maps.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_settings.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_settings.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_archive.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_archive.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_change_password.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_change_password.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_forum.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_forum.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_discussion.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_discussion.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_rounded_top_white.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_rounded_top_white.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_info.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_info.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_home.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_home.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_message_received.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_message_received.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_main.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_contact.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_contact.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_post.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_post.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_login.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_login.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_heart.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_heart.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_blocked_user.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_blocked_user.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_edit_profile.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_edit_profile.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_message_sent.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_message_sent.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_discussion.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_discussion.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_chat.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_chat.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_splash.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_splash.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_archive.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_archive.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_user_profile.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_user_profile.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_upload.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_upload.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_bg_button.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/bg_button.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_create_post.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_create_post.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_home.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_home.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_home.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_home.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_email.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_email.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_maps.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_maps.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_user.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_user.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_person.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_person.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/menu_bottom_nav_menu.xml.flat",
+        "source": "com.universe.app-main-44:/menu/bottom_nav_menu.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_about.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_about.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/drawable_ic_link.xml.flat",
+        "source": "com.universe.app-main-44:/drawable/ic_link.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_chat_list.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_chat_list.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_comment.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_comment.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_activity_post_detail.xml.flat",
+        "source": "com.universe.app-main-44:/layout/activity_post_detail.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_fragment_profile.xml.flat",
+        "source": "com.universe.app-main-44:/layout/fragment_profile.xml"
+    },
+    {
+        "merged": "com.universe.app-merged_res-42:/layout_item_trending_topic.xml.flat",
+        "source": "com.universe.app-main-44:/layout/item_trending_topic.xml"
+    }
+]

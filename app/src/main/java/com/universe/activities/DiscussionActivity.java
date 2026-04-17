@@ -2,6 +2,7 @@ package com.universe.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -61,7 +62,7 @@ public class DiscussionActivity extends AppCompatActivity implements PostAdapter
 
     @Override
     public boolean onSupportNavigateUp() {
-        onBackPressed();
+        getOnBackPressedDispatcher().onBackPressed();
         return true;
     }
 
@@ -70,5 +71,11 @@ public class DiscussionActivity extends AppCompatActivity implements PostAdapter
         Intent intent = new Intent(this, PostDetailActivity.class);
         intent.putExtra("post", post);
         startActivity(intent);
+    }
+
+    @Override
+    public void onProfileClick(String userId) {
+        // Handle profile click - e.g., open user profile activity
+        Toast.makeText(this, "Profile click: " + userId, Toast.LENGTH_SHORT).show();
     }
 }

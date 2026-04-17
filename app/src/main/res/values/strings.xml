@@ -20,4 +20,12 @@
     <string name="logout">Logout</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
+    <string name="emergency_contacts_title">Campus Emergency Contacts</string>
+    <string name="contact_campus_security">Campus Security</string>
+    <string name="contact_campus_security_phone">+91 80 6810 0000</string>
+    <string name="contact_medical_ambulance">Medical Room / Ambulance</string>
+    <string name="contact_medical_ambulance_phone">+91 80 6810 0001</string>
+    <string name="contact_anti_ragging_helpline">Anti-Ragging Helpline</string>
+    <string name="contact_anti_ragging_helpline_phone">1800-180-5522</string>
+    <string name="emergency_contacts_footer">Created for UNI support by UniVerse team to make ur uni life a bit more easier</string>
 </resources>

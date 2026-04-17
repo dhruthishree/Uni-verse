@@ -37,10 +37,22 @@ public class ChatListActivity extends AppCompatActivity implements ChatContactAd
         
         // Dummy contacts data
         contacts = new ArrayList<>();
-        contacts.add(new ChatContact("John Doe", "Hey, did you finish the assignment?"));
-        contacts.add(new ChatContact("Jane Smith", "The link is broken. Can you re-upload?"));
-        contacts.add(new ChatContact("Professor X", "Great job on the discussion post!"));
-        contacts.add(new ChatContact("Study Group", "Meet at the library at 5 PM?"));
+        
+        ChatContact contact1 = new ChatContact("John Doe", "Hey, did you finish the assignment?");
+        contact1.setOtherUserId("dummy_id_1");
+        contacts.add(contact1);
+
+        ChatContact contact2 = new ChatContact("Jane Smith", "The link is broken. Can you re-upload?");
+        contact2.setOtherUserId("dummy_id_2");
+        contacts.add(contact2);
+
+        ChatContact contact3 = new ChatContact("Professor X", "Great job on the discussion post!");
+        contact3.setOtherUserId("dummy_id_3");
+        contacts.add(contact3);
+
+        ChatContact contact4 = new ChatContact("Study Group", "Meet at the library at 5 PM?");
+        contact4.setOtherUserId("dummy_id_4");
+        contacts.add(contact4);
 
         adapter = new ChatContactAdapter(contacts, this);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -49,14 +61,15 @@ public class ChatListActivity extends AppCompatActivity implements ChatContactAd
 
     @Override
     public boolean onSupportNavigateUp() {
-        onBackPressed();
+        getOnBackPressedDispatcher().onBackPressed();
         return true;
     }
 
     @Override
     public void onContactClick(ChatContact contact) {
         Intent intent = new Intent(this, ChatActivity.class);
-        intent.putExtra("contactName", contact.getName());
+        intent.putExtra("receiverId", contact.getOtherUserId());
+        intent.putExtra("receiverName", contact.getOtherUserName());
         startActivity(intent);
     }
 }

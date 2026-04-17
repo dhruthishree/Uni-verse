@@ -1,81 +1,124 @@
 package com.universe.activities;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AppCompatActivity;
-
+import androidx.appcompat.app.AppCompatDelegate;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.universe.R;
-import com.universe.utils.SharedPrefManager;
 
 /**
- * LoginActivity handles user authentication using SharedPreferences.
+ * LoginActivity handles user authentication.
+ * Supports logging in via Username or Email.
  */
 public class LoginActivity extends AppCompatActivity {
 
-    private TextInputEditText usernameEditText, passwordEditText;
+    private TextInputEditText loginInput, passwordEdit;
     private MaterialButton loginButton;
-    private TextView signupTextView;
-    private SharedPrefManager sharedPrefManager;
+    private TextView signupLink;
+    private ProgressBar progressBar;
+    private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
-
-        sharedPrefManager = new SharedPrefManager(this);
-
-        // Check if user is already logged in (Auto-login)
-        if (sharedPrefManager.isLoggedIn()) {
-            startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-            finish();
+        // Apply theme before super.onCreate
+        SharedPreferences prefs = getSharedPreferences("UniVersePrefs", MODE_PRIVATE);
+        boolean isDarkMode = prefs.getBoolean("dark_mode_enabled", false);
+        if (isDarkMode) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         }
 
-        usernameEditText = findViewById(R.id.usernameEditText);
-        passwordEditText = findViewById(R.id.passwordEditText);
+        super.onCreate(savedInstanceState);
+
+        mAuth = FirebaseAuth.getInstance();
+        
+        // Check if user is already logged in
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null) {
+            startActivity(new Intent(LoginActivity.this, MainActivity.class));
+            finish();
+            return;
+        }
+
+        setContentView(R.layout.activity_login);
+        db = FirebaseFirestore.getInstance();
+
+        loginInput = findViewById(R.id.loginIdentifier); 
+        passwordEdit = findViewById(R.id.loginPassword);
         loginButton = findViewById(R.id.loginButton);
-        signupTextView = findViewById(R.id.signupTextView);
+        signupLink = findViewById(R.id.goToSignup);
+        progressBar = findViewById(R.id.loginProgress);
 
-        loginButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String username = usernameEditText.getText().toString().trim();
-                String password = passwordEditText.getText().toString().trim();
+        loginButton.setOnClickListener(v -> loginUser());
 
-                if (TextUtils.isEmpty(username)) {
-                    usernameEditText.setError("Username is required");
-                    return;
-                }
-
-                if (TextUtils.isEmpty(password)) {
-                    passwordEditText.setError("Password is required");
-                    return;
-                }
-
-                // Simple dummy check for login
-                if (username.equals("admin") && password.equals("1234")) {
-                    sharedPrefManager.setLogin(true, username);
-                    Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-                    finish();
-                } else {
-                    Toast.makeText(LoginActivity.this, "Invalid credentials (use admin/1234)", Toast.LENGTH_SHORT).show();
-                }
-            }
+        signupLink.setOnClickListener(v -> {
+            startActivity(new Intent(LoginActivity.this, SignupActivity.class));
         });
+    }
 
-        signupTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Navigate to SignupActivity
-                startActivity(new Intent(LoginActivity.this, SignupActivity.class));
-            }
-        });
+    private void loginUser() {
+        String input = loginInput.getText().toString().trim();
+        String password = passwordEdit.getText().toString().trim();
+
+        if (TextUtils.isEmpty(input)) {
+            loginInput.setError("Username or Email is required");
+            return;
+        }
+
+        if (TextUtils.isEmpty(password)) {
+            passwordEdit.setError("Password is required");
+            return;
+        }
+
+        loginButton.setEnabled(false);
+        progressBar.setVisibility(View.VISIBLE);
+
+        if (input.contains("@")) {
+            // It's an email, login directly
+            performEmailLogin(input, password);
+        } else {
+            // It's a username, find the email first using lowercase for consistency
+            db.collection("users")
+                    .whereEqualTo("username_lowercase", input.toLowerCase())
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful() && !task.getResult().isEmpty()) {
+                            String email = task.getResult().getDocuments().get(0).getString("email");
+                            performEmailLogin(email, password);
+                        } else {
+                            Toast.makeText(LoginActivity.this, "Username not found. Try signing up again or use Email.", Toast.LENGTH_LONG).show();
+                            loginButton.setEnabled(true);
+                            progressBar.setVisibility(View.GONE);
+                        }
+                    });
+        }
+    }
+
+    private void performEmailLogin(String email, String password) {
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this, task -> {
+                    progressBar.setVisibility(View.GONE);
+                    if (task.isSuccessful()) {
+                        Toast.makeText(LoginActivity.this, "Welcome back!", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                        finish();
+                    } else {
+                        Toast.makeText(LoginActivity.this, "Login failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                        loginButton.setEnabled(true);
+                    }
+                });
     }
 }

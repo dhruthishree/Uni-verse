@@ -4,17 +4,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.universe.R;
 import com.universe.models.ChatContact;
-
 import java.util.List;
 
 /**
- * Adapter for the Chat Contacts List RecyclerView.
+ * Adapter for the Chat List in ChatListFragment.
  */
 public class ChatContactAdapter extends RecyclerView.Adapter<ChatContactAdapter.ContactViewHolder> {
 
@@ -40,7 +37,7 @@ public class ChatContactAdapter extends RecyclerView.Adapter<ChatContactAdapter.
     @Override
     public void onBindViewHolder(@NonNull ContactViewHolder holder, int position) {
         ChatContact contact = contactList.get(position);
-        holder.nameTextView.setText(contact.getName());
+        holder.nameTextView.setText(contact.getOtherUserName() != null ? contact.getOtherUserName() : "User");
         holder.lastMessageTextView.setText(contact.getLastMessage());
 
         holder.itemView.setOnClickListener(v -> listener.onContactClick(contact));

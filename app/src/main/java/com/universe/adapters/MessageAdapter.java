@@ -4,18 +4,15 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
+import com.google.firebase.auth.FirebaseAuth;
 import com.universe.R;
 import com.universe.models.Message;
-
 import java.util.List;
 
 /**
- * Adapter for the Chat Messages RecyclerView.
- * Handles two view types: Sent and Received.
+ * Modern Adapter for Chat Messages using Firestore data.
  */
 public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -23,14 +20,16 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int TYPE_RECEIVED = 2;
 
     private List<Message> messageList;
+    private String currentUserId;
 
     public MessageAdapter(List<Message> messageList) {
         this.messageList = messageList;
+        this.currentUserId = FirebaseAuth.getInstance().getUid();
     }
 
     @Override
     public int getItemViewType(int position) {
-        if (messageList.get(position).isSent()) {
+        if (messageList.get(position).getSenderId().equals(currentUserId)) {
             return TYPE_SENT;
         } else {
             return TYPE_RECEIVED;
@@ -53,9 +52,9 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         Message message = messageList.get(position);
         if (holder instanceof SentMessageViewHolder) {
-            ((SentMessageViewHolder) holder).messageText.setText(message.getContent());
+            ((SentMessageViewHolder) holder).messageText.setText(message.getText());
         } else {
-            ((ReceivedMessageViewHolder) holder).messageText.setText(message.getContent());
+            ((ReceivedMessageViewHolder) holder).messageText.setText(message.getText());
         }
     }
 
