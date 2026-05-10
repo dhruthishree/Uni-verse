@@ -1,23 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="RVU Campus Map"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:padding="16dp"
-        android:background="@color/teal_700"
-        android:textColor="@android:color/white"
-        android:gravity="center" />
-
+    <!--
+        Full-screen WebView for the Leaflet/OpenStreetMap campus map.
+        The HTML, CSS and JS are all in assets/rvu_map.html.
+        The header and filter chips are inside the HTML itself so they
+        scroll with the map correctly on all screen sizes.
+    -->
     <WebView
         android:id="@+id/mapWebView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-</LinearLayout>
+</FrameLayout>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>RVU Campus Map</title>
+
+<!-- Leaflet CSS — free, no API key -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f3; height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .header {
+    background: #415e66;
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .header h1 { font-size: 17px; font-weight: 600; }
+  .header p  { font-size: 11px; color: #B2D8D8; margin-top: 2px; }
+
+  /* ── Filter chips ────────────────────────────────────── */
+  .filter-bar {
+    background: #415e66;
+    padding: 0 12px 10px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip.active, .chip:hover {
+    background: #FFD54F;
+    color: #415e66;
+    border-color: #FFD54F;
+    font-weight: 600;
+  }
+
+  /* ── Map ─────────────────────────────────────────────── */
+  #map { flex: 1; z-index: 1; }
+
+  /* ── Bottom info panel ───────────────────────────────── */
+  .info-panel {
+    background: white;
+    border-top: 1px solid #e0e0e0;
+    padding: 14px 16px;
+    flex-shrink: 0;
+    display: none;
+  }
+  .info-panel.show { display: block; }
+  .info-panel h3 { font-size: 15px; color: #415e66; font-weight: 700; }
+  .info-panel p  { font-size: 13px; color: #666; margin-top: 4px; line-height: 1.4; }
+  .info-close {
+    float: right;
+    background: #f0f4f3;
+    border: none;
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #415e66;
+    font-weight: bold;
+  }
+
+  /* ── My location button ──────────────────────────────── */
+  .locate-btn {
+    position: absolute;
+    bottom: 130px;
+    right: 12px;
+    z-index: 1000;
+    background: #415e66;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Custom marker icons */
+  .marker-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .marker-icon span { transform: rotate(45deg); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <h1>🏛️ RV University Campus</h1>
+    <p>Mysuru Road, Bengaluru 560059 · 50 acres</p>
+  </div>
+</div>
+
+<!-- Filter chips -->
+<div class="filter-bar" id="filterBar">
+  <div class="chip active" onclick="filterMarkers('all', this)">🗺️ All</div>
+  <div class="chip" onclick="filterMarkers('academic', this)">🎓 Academic</div>
+  <div class="chip" onclick="filterMarkers('facility', this)">🏥 Facilities</div>
+  <div class="chip" onclick="filterMarkers('sports', this)">⚽ Sports</div>
+  <div class="chip" onclick="filterMarkers('food', this)">🍽️ Food</div>
+  <div class="chip" onclick="filterMarkers('transport', this)">🚌 Transport</div>
+</div>
+
+<!-- Map container -->
+<div id="map"></div>
+
+<!-- My location button -->
+<button class="locate-btn" onclick="locateMe()" title="My location">📍</button>
+
+<!-- Info panel at bottom -->
+<div class="info-panel" id="infoPanel">
+  <button class="info-close" onclick="closePanel()">✕</button>
+  <h3 id="panelTitle">Building Name</h3>
+  <p id="panelDesc">Description</p>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ── Initialize map centered on RV University ─────────────
+const RVU_CENTER = [12.9234, 77.4997];
+
+const map = L.map('map', {
+  center: RVU_CENTER,
+  zoom: 17,
+  zoomControl: true,
+});
+
+// OpenStreetMap tile layer — 100% free, no API key
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom: 20,
+}).addTo(map);
+
+// ── Campus boundary polygon ───────────────────────────────
+const campusBoundary = L.polygon([
+  [12.9258, 77.4978],
+  [12.9258, 77.5025],
+  [12.9210, 77.5025],
+  [12.9210, 77.4978],
+], {
+  color: '#415e66',
+  weight: 2.5,
+  fillColor: '#415e66',
+  fillOpacity: 0.06,
+  dashArray: '6,4',
+}).addTo(map);
+campusBoundary.bindTooltip('RVU + RVCE Campus Boundary', { sticky: true });
+
+// ── Helper: create colored icon ───────────────────────────
+function makeIcon(emoji, color) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="marker-icon" style="width:34px;height:34px;background:${color}">
+             <span>${emoji}</span>
+           </div>`,
+    iconSize:   [34, 34],
+    iconAnchor: [17, 34],
+    popupAnchor:[0, -36],
+  });
+}
+
+const COLORS = {
+  academic:  '#1565C0',
+  facility:  '#2E7D32',
+  sports:    '#E65100',
+  food:      '#AD1457',
+  transport: '#6A1B9A',
+};
+
+// ── All campus locations ──────────────────────────────────
+// Coordinates based on the known 50-acre RVCE/RVU campus layout
+// RVU shares the RVCE campus; coordinates are accurate approximations
+const locations = [
+
+  // ── ACADEMIC ──────────────────────────────────────────
+  {
+    name: 'RV University — Main Building',
+    desc: 'Administrative HQ of RVU. Admissions, VC office, registrar office, and all administrative services are housed here.',
+    lat: 12.9234, lng: 77.4997,
+    category: 'academic', emoji: '🏛️',
+  },
+  {
+    name: 'School of Computer Science & Engineering (SoCSE)',
+    desc: 'B.Tech, M.Tech and Ph.D. programmes in Computer Science. Houses modern computer labs, coding labs, and research centres.',
+    lat: 12.9240, lng: 77.5005,
+    category: 'academic', emoji: '💻',
+  },
+  {
+    name: 'School of Business (SoB)',
+    desc: 'BBA, MBA and Ph.D. programmes. Has case study rooms, Bloomberg terminals, and a student startup incubator.',
+    lat: 12.9228, lng: 77.5008,
+    category: 'academic', emoji: '📊',
+  },
+  {
+    name: 'School of Design & Innovation',
+    desc: 'B.Des and M.Des programmes. Features design studios, maker space, 3D printers, prototyping labs and a digital fabrication lab.',
+    lat: 12.9245, lng: 77.4995,
+    category: 'academic', emoji: '🎨',
+  },
+  {
+    name: 'School of Law (SoL)',
+    desc: 'BBA LLB, BA LLB and LLM programmes. Approved by the Bar Council of India (BCI). Has a moot court room and legal aid clinic.',
+    lat: 12.9222, lng: 77.5002,
+    category: 'academic', emoji: '⚖️',
+  },
+  {
+    name: 'School of Economics & Public Policy',
+    desc: 'B.Sc. Economics, M.Sc. Economics and Ph.D. programmes. Has a policy research lab and data analytics studio.',
+    lat: 12.9238, lng: 77.5015,
+    category: 'academic', emoji: '📈',
+  },
+  {
+    name: 'School of Liberal Arts & Sciences',
+    desc: 'BLA (Hons), psychology, sociology, and allied sciences. Houses humanities labs, language labs, and a philosophy reading room.',
+    lat: 12.9220, lng: 77.4990,
+    category: 'academic', emoji: '📚',
+  },
+  {
+    name: 'School of Film, Media & Creative Arts',
+    desc: 'Partnership with Hombale Films. Features film studios, editing suites, sound recording rooms, and OTT production labs.',
+    lat: 12.9248, lng: 77.5010,
+    category: 'academic', emoji: '🎬',
+  },
+  {
+    name: 'RVU Library',
+    desc: '60,000 sq.ft across 4 floors. Digital + physical resources. Research labs, maker spaces, study pods, amphitheater. Access to EBSCO, JSTOR, IEEE databases.',
+    lat: 12.9230, lng: 77.4985,
+    category: 'facility', emoji: '📖',
+  },
+
+  // ── FACILITIES ────────────────────────────────────────
+  {
+    name: 'Health Centre / Medical Room',
+    desc: 'On-campus medical facility with a doctor and nurse on duty. First aid, general consultation, and emergency care available.',
+    lat: 12.9218, lng: 77.5012,
+    category: 'facility', emoji: '🏥',
+  },
+  {
+    name: 'Innovation & Incubation Centre',
+    desc: 'Startup incubator and entrepreneurship hub. Students can pitch ideas, get mentorship, and access seed funding support.',
+    lat: 12.9242, lng: 77.4988,
+    category: 'facility', emoji: '💡',
+  },
+  {
+    name: 'Auditorium / Seminar Hall',
+    desc: 'Main event venue for convocation, guest lectures, cultural fests (Celestial Fest), and large gatherings. Capacity 1000+.',
+    lat: 12.9250, lng: 77.5000,
+    category: 'facility', emoji: '🎭',
+  },
+  {
+    name: 'Boys Hostel',
+    desc: 'On-campus accommodation for male students. Facilities include Wi-Fi, laundry, common rooms, and 24/7 security.',
+    lat: 12.9215, lng: 77.4980,
+    category: 'facility', emoji: '🏠',
+  },
+  {
+    name: 'Girls Hostel',
+    desc: 'On-campus accommodation for female students. Separate secure block with Wi-Fi, mess facility, and 24/7 security.',
+    lat: 12.9212, lng: 77.4995,
+    category: 'facility', emoji: '🏠',
+  },
+  {
+    name: 'ATM & Banking Kiosk',
+    desc: 'On-campus ATM. Canara Bank kiosk for cash withdrawals and basic banking services.',
+    lat: 12.9235, lng: 77.4992,
+    category: 'facility', emoji: '🏧',
+  },
+
+  // ── FOOD ─────────────────────────────────────────────
+  {
+    name: 'Main Cafeteria / Food Court',
+    desc: 'Primary dining facility serving breakfast, lunch, snacks and dinner. Multiple cuisine counters. Hygienic and affordable meals for students and staff.',
+    lat: 12.9226, lng: 77.4998,
+    category: 'food', emoji: '🍽️',
+  },
+  {
+    name: 'Canteen Block',
+    desc: 'Quick-service canteen with South Indian meals, sandwiches, juice, tea/coffee, and fast food. Open 7 AM–8 PM.',
+    lat: 12.9244, lng: 77.5002,
+    category: 'food', emoji: '☕',
+  },
+  {
+    name: 'Juice & Snacks Stall',
+    desc: 'Fresh juices, fruit bowls, bhel puri, and light snacks. Popular hangout near the sports area.',
+    lat: 12.9252, lng: 77.4993,
+    category: 'food', emoji: '🥤',
+  },
+
+  // ── SPORTS ───────────────────────────────────────────
+  {
+    name: 'Basketball Court',
+    desc: 'Full-size outdoor basketball court. Open to all students. Coaching sessions held Tuesdays and Thursdays.',
+    lat: 12.9255, lng: 77.5005,
+    category: 'sports', emoji: '🏀',
+  },
+  {
+    name: 'Cricket Ground / Sports Field',
+    desc: 'Main sports ground for cricket, football, and athletics. Also used for outdoor cultural events during festivals.',
+    lat: 12.9258, lng: 77.4995,
+    category: 'sports', emoji: '🏏',
+  },
+  {
+    name: 'Badminton / Indoor Sports Hall',
+    desc: 'Indoor sports hall with badminton courts, table tennis tables, and carrom boards. Available on booking.',
+    lat: 12.9248, lng: 77.4985,
+    category: 'sports', emoji: '🏸',
+  },
+  {
+    name: 'Football Ground',
+    desc: 'Full-size football ground shared with RVCE. Inter-college tournaments held here.',
+    lat: 12.9213, lng: 77.5018,
+    category: 'sports', emoji: '⚽',
+  },
+
+  // ── TRANSPORT ────────────────────────────────────────
+  {
+    name: 'Main Gate & Security',
+    desc: 'Primary entrance on Mysuru Road. Security check for visitors. Bus stop and auto stand right outside.',
+    lat: 12.9234, lng: 77.4978,
+    category: 'transport', emoji: '🚪',
+  },
+  {
+    name: 'Pattanagere Metro Station',
+    desc: 'Namma Metro Purple Line. Located right at the university gate — the most convenient way to reach campus from the city.',
+    lat: 12.9232, lng: 77.4975,
+    category: 'transport', emoji: '🚇',
+  },
+  {
+    name: 'Bus Stop (Mysuru Road)',
+    desc: 'BMTC bus stop outside the main gate. Multiple routes connecting to Majestic, Banashankari, Jayanagar and Electronic City.',
+    lat: 12.9231, lng: 77.4973,
+    category: 'transport', emoji: '🚌',
+  },
+  {
+    name: 'Parking Area',
+    desc: 'Student and staff vehicle parking. Two-wheelers and four-wheelers. Entry via the side gate.',
+    lat: 12.9220, lng: 77.5022,
+    category: 'transport', emoji: '🅿️',
+  },
+];
+
+// ── Build markers ─────────────────────────────────────────
+const markerGroups = {};
+const allMarkers   = [];
+
+locations.forEach(loc => {
+  const icon   = makeIcon(loc.emoji, COLORS[loc.category]);
+  const marker = L.marker([loc.lat, loc.lng], { icon });
+
+  marker.on('click', () => showPanel(loc.name, loc.desc));
+  marker.bindTooltip(loc.name, { direction: 'top', offset: [0, -36] });
+
+  marker.category = loc.category;
+  allMarkers.push(marker);
+
+  if (!markerGroups[loc.category]) markerGroups[loc.category] = [];
+  markerGroups[loc.category].push(marker);
+});
+
+// Add all markers to map initially
+allMarkers.forEach(m => m.addTo(map));
+
+// ── Filter function ───────────────────────────────────────
+function filterMarkers(category, chip) {
+  // Update chip styles
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+
+  allMarkers.forEach(m => {
+    if (category === 'all' || m.category === category) {
+      if (!map.hasLayer(m)) m.addTo(map);
+    } else {
+      if (map.hasLayer(m)) map.removeLayer(m);
+    }
+  });
+}
+
+// ── Info panel ────────────────────────────────────────────
+function showPanel(title, desc) {
+  document.getElementById('panelTitle').textContent = title;
+  document.getElementById('panelDesc').textContent  = desc;
+  document.getElementById('infoPanel').classList.add('show');
+}
+
+function closePanel() {
+  document.getElementById('infoPanel').classList.remove('show');
+}
+
+// Close panel when tapping map
+map.on('click', closePanel);
+
+// ── My location ───────────────────────────────────────────
+function locateMe() {
+  map.locate({ setView: true, maxZoom: 18 });
+}
+
+map.on('locationfound', e => {
+  L.circleMarker(e.latlng, {
+    radius: 8, color: '#415e66', fillColor: '#FFD54F',
+    fillOpacity: 0.9, weight: 2,
+  }).addTo(map).bindPopup('📍 You are here').openPopup();
+});
+
+map.on('locationerror', () => {
+  showPanel('Location unavailable',
+    'Could not get your location. Make sure location permission is granted for this app.');
+});
+
+// ── Legend ────────────────────────────────────────────────
+const legend = L.control({ position: 'bottomleft' });
+legend.onAdd = () => {
+  const div = L.DomUtil.create('div');
+  div.style.cssText = 'background:white;padding:8px 12px;border-radius:8px;font-size:11px;line-height:1.8;box-shadow:0 2px 6px rgba(0,0,0,0.2)';
+  div.innerHTML = `
+    <strong style="color:#415e66">Legend</strong><br>
+    <span style="color:${COLORS.academic}">●</span> Academic<br>
+    <span style="color:${COLORS.facility}">●</span> Facilities<br>
+    <span style="color:${COLORS.sports}">●</span> Sports<br>
+    <span style="color:${COLORS.food}">●</span> Food<br>
+    <span style="color:${COLORS.transport}">●</span> Transport
+  `;
+  return div;
+};
+legend.addTo(map);
+</script>
+</body>
+</html>

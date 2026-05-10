@@ -15,13 +15,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Header -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- Header: avatar | username | timestamp | ⋮ menu        -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:padding="12dp">
 
+            <!-- ORIGINAL: avatar -->
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/post_user_image"
                 android:layout_width="40dp"
@@ -30,6 +33,7 @@
                 app:civ_border_color="@color/primary_light"
                 app:civ_border_width="1dp" />
 
+            <!-- ORIGINAL: username -->
             <TextView
                 android:id="@+id/post_user_name"
                 android:layout_width="0dp"
@@ -38,32 +42,60 @@
                 android:layout_weight="1"
                 android:text="Username"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@android:drawable/ic_menu_more"
-                app:tint="@color/text_secondary" />
+            <!-- NEW: timestamp "2h ago" -->
+            <TextView
+                android:id="@+id/post_timestamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <!--
+                NEW: 3-dot menu for Edit/Delete.
+                FIX: Using a TextView with "⋮" instead of ic_menu_more ImageView
+                because ic_menu_more renders as faint dots invisible on white cards.
+                This is always clearly visible.
+                Visibility is set to INVISIBLE (not GONE) for non-owners
+                so layout doesn't shift.
+            -->
+            <TextView
+                android:id="@+id/btn_more"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:gravity="center"
+                android:text="⋮"
+                android:textColor="@color/text_secondary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+
         </LinearLayout>
 
-        <!-- Post Image -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- ORIGINAL: Post image                                   -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <ImageView
             android:id="@+id/post_display_image"
             android:layout_width="match_parent"
             android:layout_height="300dp"
             android:scaleType="centerCrop"
             android:src="@drawable/bg_gradient"
-            android:visibility="visible" />
+            android:visibility="gone" />
 
-        <!-- Interaction Bar -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- Action bar: like | comment | share | → | bookmark     -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:padding="12dp">
 
+            <!-- ORIGINAL: like -->
             <ImageView
                 android:id="@+id/btn_like"
                 android:layout_width="28dp"
@@ -71,6 +103,7 @@
                 android:src="@drawable/ic_heart"
                 app:tint="@color/primary" />
 
+            <!-- ORIGINAL: comment -->
             <ImageView
                 android:id="@+id/btn_comment"
                 android:layout_width="28dp"
@@ -79,6 +112,7 @@
                 android:src="@drawable/ic_chat"
                 app:tint="@color/primary" />
 
+            <!-- ORIGINAL: share -->
             <ImageView
                 android:id="@+id/btn_share"
                 android:layout_width="28dp"
@@ -86,9 +120,26 @@
                 android:layout_marginStart="16dp"
                 android:src="@android:drawable/ic_menu_share"
                 app:tint="@color/primary" />
+
+            <!-- Spacer -->
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- NEW: Bookmark — grey when unsaved, orange when saved -->
+            <ImageView
+                android:id="@+id/btn_bookmark"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:src="@android:drawable/btn_star_big_off"
+                android:contentDescription="Bookmark post" />
+
         </LinearLayout>
 
-        <!-- Text Content -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- ORIGINAL: Text content                                 -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,14 +147,16 @@
             android:paddingHorizontal="12dp"
             android:paddingBottom="16dp">
 
+            <!-- ORIGINAL -->
             <TextView
                 android:id="@+id/post_like_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="124 likes"
+                android:text="0 likes"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold" />
 
+            <!-- ORIGINAL -->
             <TextView
                 android:id="@+id/post_display_title"
                 android:layout_width="wrap_content"
@@ -114,13 +167,15 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
+            <!-- ORIGINAL -->
             <TextView
                 android:id="@+id/post_display_desc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="This is a description of the post that looks like an Instagram caption."
+                android:text="Post description goes here."
                 android:textColor="@color/text_secondary" />
+
         </LinearLayout>
 
     </LinearLayout>

@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:paddingHorizontal="4dp"
     android:paddingVertical="8dp">
 
+    <!-- Header row: username | timestamp | delete button (owner only) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- ORIGINAL: username -->
         <TextView
             android:id="@+id/comment_username"
             android:layout_width="wrap_content"
@@ -20,16 +24,35 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
+        <!-- ORIGINAL: timestamp -->
         <TextView
             android:id="@+id/comment_timestamp"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="2h ago"
             android:textColor="@color/text_secondary"
             android:textSize="11sp" />
+
+        <!--
+            NEW: Delete button — visible only to comment owner (set in CommentAdapter).
+            Uses a simple X text button so it's clearly visible on any background.
+        -->
+        <TextView
+            android:id="@+id/btn_delete_comment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textColor="#D32F2F"
+            android:textSize="14sp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:visibility="gone" />
+
     </LinearLayout>
 
+    <!-- ORIGINAL: comment text -->
     <TextView
         android:id="@+id/comment_text"
         android:layout_width="match_parent"
@@ -38,5 +61,12 @@
         android:text="This is a comment on the post."
         android:textColor="@color/text_primary"
         android:textSize="14sp" />
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_marginTop="8dp"
+        android:background="#E0E0E0" />
 
 </LinearLayout>

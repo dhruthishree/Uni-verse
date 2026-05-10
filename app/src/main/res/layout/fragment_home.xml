@@ -21,22 +21,71 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Header Branding -->
+                <!-- ════════════════════════════════════════════════ -->
+                <!-- Header: Uni-Verse title + Search + 🔥 + 🔖      -->
+                <!-- ════════════════════════════════════════════════ -->
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp">
 
+                    <!-- ORIGINAL: app title -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
                         android:text="Uni-Verse"
                         android:textColor="@color/primary"
                         android:textSize="28sp"
                         android:fontFamily="sans-serif-black" />
+
+                    <!-- NEW: icon buttons top-right -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <!-- Search icon -->
+                        <ImageView
+                            android:id="@+id/btn_search_posts"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:padding="4dp"
+                            android:src="@android:drawable/ic_menu_search"
+                            android:contentDescription="Search Posts"
+                            app:tint="@color/primary" />
+
+                        <!-- 🔥 Trending (using flame color tint on star icon) -->
+                        <TextView
+                            android:id="@+id/btn_trending"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="4dp"
+                            android:gravity="center"
+                            android:text="🔥"
+                            android:textSize="20sp"
+                            android:contentDescription="Trending" />
+
+                        <!-- 🔖 Bookmarks -->
+                        <ImageView
+                            android:id="@+id/btn_bookmarks"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="4dp"
+                            android:padding="4dp"
+                            android:src="@android:drawable/btn_star_big_off"
+                            android:contentDescription="Bookmarks"
+                            app:tint="@color/primary" />
+
+                    </LinearLayout>
                 </RelativeLayout>
 
-                <!-- Event of the Week Section -->
+                <!-- ════════════════════════════════════════════════ -->
+                <!-- ORIGINAL: Event of the Week                    -->
+                <!-- ════════════════════════════════════════════════ -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -44,7 +93,7 @@
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="8dp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_event_week"
@@ -98,7 +147,9 @@
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Trending Topics Section -->
+                <!-- ════════════════════════════════════════════════ -->
+                <!-- ORIGINAL: Trending Topics                       -->
+                <!-- ════════════════════════════════════════════════ -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -106,7 +157,7 @@
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:layout_marginBottom="12dp"/>
+                    android:layout_marginBottom="12dp" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recycler_trending"
@@ -114,9 +165,11 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:layout_marginBottom="24dp"
-                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-                <!-- Main Feed Section -->
+                <!-- ════════════════════════════════════════════════ -->
+                <!-- ORIGINAL: Recent Posts feed                     -->
+                <!-- ════════════════════════════════════════════════ -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -124,7 +177,7 @@
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:layout_marginBottom="12dp"/>
+                    android:layout_marginBottom="12dp" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recycler_home_feed"
@@ -136,6 +189,7 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
+        <!-- ORIGINAL: FAB -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_create_post"
             android:layout_width="wrap_content"

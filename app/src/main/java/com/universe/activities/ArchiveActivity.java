@@ -22,7 +22,7 @@ public class ArchiveActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private ArchiveAdapter adapter;
-    private FloatingActionButton uploadFab;
+
     private List<ArchiveItem> archiveList;
 
     @Override
@@ -36,7 +36,7 @@ public class ArchiveActivity extends AppCompatActivity {
         }
 
         recyclerView = findViewById(R.id.archiveRecyclerView);
-        uploadFab = findViewById(R.id.uploadFab);
+
 
         // Dummy data for archive
         archiveList = new ArrayList<>();
@@ -49,8 +49,7 @@ public class ArchiveActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
-        uploadFab.setOnClickListener(v -> startActivity(new Intent(ArchiveActivity.this, UploadActivity.class)));
-    }
+          }
 
     @Override
     public boolean onSupportNavigateUp() {

@@ -6,8 +6,11 @@ import java.util.List;
 
 /**
  * Model class for User data stored in Firestore.
+ * MODIFIED: Added streak, lastLoginDate, savedPosts for new features.
+ * All original fields and methods are unchanged.
  */
 public class User implements Serializable {
+    // ── ORIGINAL FIELDS (unchanged) ──────────────────────────────────────────
     private String userId;
     private String username;
     private String username_lowercase; // For case-insensitive search
@@ -20,6 +23,12 @@ public class User implements Serializable {
     private boolean isPrivate = false;
     private long createdAt;
 
+    // ── NEW FIELDS ────────────────────────────────────────────────────────────
+    private int streak = 1;                  // consecutive login days
+    private String lastLoginDate = "";       // format: yyyy-MM-dd
+    private List<String> savedPosts = new ArrayList<>(); // bookmarked post IDs
+
+    // ── ORIGINAL CONSTRUCTORS (unchanged) ────────────────────────────────────
     public User() {} // Required for Firestore
 
     public User(String userId, String username, String email, long createdAt) {
@@ -30,12 +39,13 @@ public class User implements Serializable {
         this.createdAt = createdAt;
     }
 
+    // ── ORIGINAL GETTERS/SETTERS (unchanged) ─────────────────────────────────
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
 
     public String getUsername() { return username; }
-    public void setUsername(String username) { 
-        this.username = username; 
+    public void setUsername(String username) {
+        this.username = username;
         this.username_lowercase = username != null ? username.toLowerCase() : null;
     }
 
@@ -65,4 +75,16 @@ public class User implements Serializable {
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+
+    // ── NEW GETTERS/SETTERS ───────────────────────────────────────────────────
+    public int getStreak() { return streak; }
+    public void setStreak(int streak) { this.streak = streak; }
+
+    public String getLastLoginDate() { return lastLoginDate; }
+    public void setLastLoginDate(String lastLoginDate) { this.lastLoginDate = lastLoginDate; }
+
+    public List<String> getSavedPosts() { return savedPosts; }
+    public void setSavedPosts(List<String> savedPosts) {
+        this.savedPosts = savedPosts != null ? savedPosts : new ArrayList<>();
+    }
 }
