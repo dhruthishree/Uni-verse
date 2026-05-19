@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -16,9 +17,19 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+        Properties properties = new Properties()
+        if (project.rootProject.file('local.properties').exists()) {
+            properties.load(project.rootProject.file('local.properties').newDataInputStream())
+        }
+
+        buildConfigField "String", "OPENROUTER_KEY", "\"${properties.getProperty('OPENROUTER_KEY')}\""
+        buildConfigField "String", "ONESIGNAL_APP_ID", "\"${properties.getProperty('ONESIGNAL_APP_ID')}\""
+        buildConfigField "String", "ONESIGNAL_REST_KEY", "\"${properties.getProperty('ONESIGNAL_REST_KEY')}\""
+
         manifestPlaceholders = [
-                onesignal_app_id: '7d716017-3dc4-490c-9004-9650d30343ff',
-                onesignal_google_project_number: 'REMOTE'
+                onesignal_app_id: properties.getProperty('ONESIGNAL_APP_ID') ?: "",
+                onesignal_google_project_number: 'REMOTE',
+                maps_api_key: properties.getProperty('MAPS_API_KEY') ?: "YOUR_API_KEY_HERE"
         ]
     }
 
@@ -32,6 +43,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
 }
 
 dependencies {
@@ -42,11 +60,21 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     
+    // Kotlin & Coroutines
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3"
+
+    // Lifecycle (MVVM)
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0"
+    implementation "androidx.lifecycle:lifecycle-livedata-ktx:2.7.0"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.7.0"
+    
     // Firebase
     implementation platform('com.google.firebase:firebase-bom:32.7.0')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
+    implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.android.gms:play-services-auth:20.7.0'
     
     // Google Maps
@@ -58,6 +86,14 @@ dependencies {
     
     // Circle image view
     implementation 'de.hdodenhof:circleimageview:3.1.0'
+
+    // Networking
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Charts for Analytics
+    implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'

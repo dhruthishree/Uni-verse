@@ -42,7 +42,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="32dp"
-        android:text="Created by Dhruthi"
+        android:text="Created by UniVerse Team"
         android:textColor="#677f67"
         android:textSize="16sp"
         android:textStyle="italic|bold" />

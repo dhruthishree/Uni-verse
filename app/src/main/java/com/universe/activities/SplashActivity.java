@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import com.google.firebase.auth.FirebaseAuth;
@@ -12,7 +13,7 @@ import com.universe.R;
 
 /**
  * SplashActivity handles the initial loading screen, applies the saved theme,
- * and checks for an active login session.
+ * and ensures the correct entry point (Login vs Main).
  */
 public class SplashActivity extends AppCompatActivity {
 
@@ -33,8 +34,10 @@ public class SplashActivity extends AppCompatActivity {
         new Handler().postDelayed(() -> {
             FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
             if (currentUser != null) {
+                Log.d("SplashActivity", "User logged in, starting MainActivity");
                 startActivity(new Intent(SplashActivity.this, MainActivity.class));
             } else {
+                Log.d("SplashActivity", "No user, starting LoginActivity");
                 startActivity(new Intent(SplashActivity.this, LoginActivity.class));
             }
             finish();

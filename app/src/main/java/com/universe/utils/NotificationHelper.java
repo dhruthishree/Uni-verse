@@ -15,6 +15,8 @@ import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import com.universe.BuildConfig;
+
 /**
  * NotificationHelper — sends push notifications via OneSignal REST API.
  *
@@ -31,9 +33,9 @@ import java.util.concurrent.Executors;
  */
 public class NotificationHelper {
 
-    // ── REPLACE THESE WITH YOUR ONESIGNAL VALUES ─────────────
-    private static final String ONESIGNAL_APP_ID = "7d716017-3dc4-490c-9004-9650d30343ff"; // e.g. "a1b2c3d4-..."
-    private static final String REST_API_KEY     = "os_v2_app_pvywafz5yreqzeaeszinga2d75yj4nnr4sbeugnucki3fqtec32ilnxra3nwbzjm3ovyzueso4zmbbot6ute4yvikdoxr4ir47bgppi";      // e.g. "NjY1..."
+    // ── FETCHED FROM local.properties VIA BuildConfig ─────────────
+    private static final String ONESIGNAL_APP_ID = BuildConfig.ONESIGNAL_APP_ID;
+    private static final String REST_API_KEY     = BuildConfig.ONESIGNAL_REST_KEY;
     // ─────────────────────────────────────────────────────────
 
     private static final String API_URL = "https://onesignal.com/api/v1/notifications";

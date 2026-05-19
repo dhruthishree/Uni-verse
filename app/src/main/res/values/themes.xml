@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.UniVerse" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
@@ -14,4 +14,8 @@
         <!-- Customize your theme here. -->
         <item name="android:windowBackground">@color/background_light</item>
     </style>
+
+    <style name="Theme.UniVerse.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <style name="Theme.UniVerse.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 </resources>

@@ -77,13 +77,33 @@ public class TrendingPostsActivity extends AppCompatActivity
                     });
 
                     postList.addAll(real);
-                    adapter.notifyDataSetChanged();
 
-                    if (postList.isEmpty())
-                        Toast.makeText(this, "No posts yet", Toast.LENGTH_SHORT).show();
+                    if (postList.isEmpty()) {
+                        addDemoTrendingPosts();
+                    }
+                    
+                    adapter.notifyDataSetChanged();
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    addDemoTrendingPosts();
+                    Toast.makeText(this, "Demo mode: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void addDemoTrendingPosts() {
+        long now = System.currentTimeMillis();
+        Post p1 = new Post("t1", "user1", "TrendSetter", "The Future of AI at RVU", "Exploring how OpenRouter integration changes campus life. #AI #RVU", now - 3600000);
+        p1.setLikeCount(450); p1.setCommentCount(85); p1.setScore(535);
+        p1.setImageUrl("https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800");
+
+        Post p2 = new Post("t2", "user2", "CampusHub", "Celestial Fest '24 - Teaser!", "Get ready for the biggest event of the year. Registrations opening soon!", now - 7200000);
+        p2.setLikeCount(380); p2.setCommentCount(120); p2.setScore(500);
+        p2.setImageUrl("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800");
+
+        Post p3 = new Post("t3", "user3", "EcoWatch", "New Waste Management System", "RVU is going green! Check out the new recycling stations near the cafeteria.", now - 10800000);
+        p3.setLikeCount(210); p3.setCommentCount(45); p3.setScore(255);
+
+        postList.add(p1); postList.add(p2); postList.add(p3);
     }
 
     public static void syncScore(String postId, FirebaseFirestore db) {

@@ -44,6 +44,7 @@ public class SettingsFragment extends Fragment {
         View blockedUsers = view.findViewById(R.id.setting_blocked_users);
         View syncContacts = view.findViewById(R.id.setting_sync_contacts);
         MaterialButton helpCenter = view.findViewById(R.id.btn_help_center);
+        MaterialButton logoutButton = view.findViewById(R.id.btn_logout);
         SwitchMaterial privateAccountSwitch = view.findViewById(R.id.switch_private_account);
         SwitchMaterial darkModeSwitch = view.findViewById(R.id.switch_dark_mode);
 
@@ -79,6 +80,16 @@ public class SettingsFragment extends Fragment {
         
         if (helpCenter != null) {
             helpCenter.setOnClickListener(v -> startActivity(new Intent(getActivity(), AboutActivity.class)));
+        }
+
+        if (logoutButton != null) {
+            logoutButton.setOnClickListener(v -> {
+                FirebaseAuth.getInstance().signOut();
+                Intent intent = new Intent(getActivity(), com.universe.activities.LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                getActivity().finish();
+            });
         }
 
         privateAccountSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {

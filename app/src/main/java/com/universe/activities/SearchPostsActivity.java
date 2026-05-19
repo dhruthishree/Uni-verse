@@ -85,15 +85,29 @@ public class SearchPostsActivity extends AppCompatActivity
                 .get()
                 .addOnSuccessListener(snap -> {
                     allPosts.clear();
-                    // FIX: add ALL posts, not just ones with imageUrl
-                    allPosts.addAll(snap.toObjects(Post.class));
-                    // Show all posts initially (no filter)
+                    if (snap.isEmpty()) {
+                        addDemoSearchPosts();
+                    } else {
+                        allPosts.addAll(snap.toObjects(Post.class));
+                    }
                     filtered.clear();
                     filtered.addAll(allPosts);
                     adapter.notifyDataSetChanged();
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Failed to load posts", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    addDemoSearchPosts();
+                    filtered.clear();
+                    filtered.addAll(allPosts);
+                    adapter.notifyDataSetChanged();
+                    Toast.makeText(this, "Demo mode: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void addDemoSearchPosts() {
+        long now = System.currentTimeMillis();
+        allPosts.add(new Post("s1", "user1", "DesignDept", "UI/UX Workshop", "Join us for a session on Material Design 3.", now));
+        allPosts.add(new Post("s2", "user2", "CodeClub", "Hackathon 2024", "The annual RVU hackathon is back! Register now.", now - 500000));
+        allPosts.add(new Post("s3", "user3", "Cafeteria", "Healthy Meals", "Check out our new organic menu.", now - 1000000));
     }
 
     private void filterPosts(String keyword) {

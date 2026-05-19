@@ -6,14 +6,12 @@ import java.util.List;
 
 /**
  * Model class for User data stored in Firestore.
- * MODIFIED: Added streak, lastLoginDate, savedPosts for new features.
- * All original fields and methods are unchanged.
+ * Integrated with streaks, bookmarks, and moderation fields.
  */
 public class User implements Serializable {
-    // ── ORIGINAL FIELDS (unchanged) ──────────────────────────────────────────
     private String userId;
     private String username;
-    private String username_lowercase; // For case-insensitive search
+    private String username_lowercase;
     private String email;
     private String profileImageUrl;
     private String bio;
@@ -23,23 +21,31 @@ public class User implements Serializable {
     private boolean isPrivate = false;
     private long createdAt;
 
-    // ── NEW FIELDS ────────────────────────────────────────────────────────────
-    private int streak = 1;                  // consecutive login days
-    private String lastLoginDate = "";       // format: yyyy-MM-dd
-    private List<String> savedPosts = new ArrayList<>(); // bookmarked post IDs
+    // Streaks and Bookmarks
+    private int streak = 1;                  
+    private String lastLoginDate = "";       
+    private List<String> savedPosts = new ArrayList<>(); 
+    
+    // OneSignal Push ID
+    private String oneSignalId = "";
 
-    // ── ORIGINAL CONSTRUCTORS (unchanged) ────────────────────────────────────
+    // Admin & Moderation Fields
+    private String role = "student"; // student, moderator, admin
+    private boolean isBlocked = false;
+    private int strikes = 0;
+    private boolean isVerified = false;
+    private String verificationType = ""; // CR, Faculty, Moderator, Admin
+
     public User() {} // Required for Firestore
 
     public User(String userId, String username, String email, long createdAt) {
         this.userId = userId;
         this.username = username;
-        this.username_lowercase = username.toLowerCase();
+        this.username_lowercase = username != null ? username.toLowerCase() : null;
         this.email = email;
         this.createdAt = createdAt;
     }
 
-    // ── ORIGINAL GETTERS/SETTERS (unchanged) ─────────────────────────────────
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
 
@@ -76,7 +82,6 @@ public class User implements Serializable {
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
 
-    // ── NEW GETTERS/SETTERS ───────────────────────────────────────────────────
     public int getStreak() { return streak; }
     public void setStreak(int streak) { this.streak = streak; }
 
@@ -87,4 +92,23 @@ public class User implements Serializable {
     public void setSavedPosts(List<String> savedPosts) {
         this.savedPosts = savedPosts != null ? savedPosts : new ArrayList<>();
     }
+
+    public String getOneSignalId() { return oneSignalId; }
+    public void setOneSignalId(String oneSignalId) { this.oneSignalId = oneSignalId; }
+
+    // Admin Getters & Setters
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
+    public boolean isBlocked() { return isBlocked; }
+    public void setBlocked(boolean blocked) { isBlocked = blocked; }
+
+    public int getStrikes() { return strikes; }
+    public void setStrikes(int strikes) { this.strikes = strikes; }
+
+    public boolean isVerified() { return isVerified; }
+    public void setVerified(boolean verified) { isVerified = verified; }
+
+    public String getVerificationType() { return verificationType; }
+    public void setVerificationType(String verificationType) { this.verificationType = verificationType; }
 }

@@ -17,7 +17,7 @@ import com.universe.models.User;
 import java.util.ArrayList;
 
 /**
- * SignupActivity handles new user registration using Firebase Auth and Firestore.
+ * SignupActivity handles new user registration.
  */
 public class SignupActivity extends AppCompatActivity {
 
@@ -64,19 +64,18 @@ public class SignupActivity extends AppCompatActivity {
             return;
         }
         if (password.length() < 6) {
-            passwordEdit.setError("Password must be at least 6 characters");
+            passwordEdit.setError("Minimum 6 characters");
             return;
         }
 
         signupButton.setEnabled(false);
         
-        // Check if username exists first
         db.collection("users")
                 .whereEqualTo("username_lowercase", username.toLowerCase())
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && !task.getResult().isEmpty()) {
-                        usernameEdit.setError("Username already taken");
+                        usernameEdit.setError("Username taken");
                         signupButton.setEnabled(true);
                     } else {
                         mAuth.createUserWithEmailAndPassword(email, password)
@@ -87,7 +86,7 @@ public class SignupActivity extends AppCompatActivity {
                                             saveUserToFirestore(firebaseUser.getUid(), username, email);
                                         }
                                     } else {
-                                        Toast.makeText(SignupActivity.this, "Signup Failed: " + authTask.getException().getMessage(), Toast.LENGTH_LONG).show();
+                                        Toast.makeText(SignupActivity.this, "Error: " + authTask.getException().getMessage(), Toast.LENGTH_LONG).show();
                                         signupButton.setEnabled(true);
                                     }
                                 });
@@ -97,7 +96,6 @@ public class SignupActivity extends AppCompatActivity {
 
     private void saveUserToFirestore(String uid, String username, String email) {
         User user = new User(uid, username, email, System.currentTimeMillis());
-        // Initialize fields
         user.setBlockedUsers(new ArrayList<>());
         user.setFollowing(new ArrayList<>());
         user.setFollowers(new ArrayList<>());
@@ -106,12 +104,13 @@ public class SignupActivity extends AppCompatActivity {
         db.collection("users").document(uid)
                 .set(user)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(SignupActivity.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(SignupActivity.this, MainActivity.class));
-                    finishAffinity();
+                    Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(SignupActivity.this, "Error saving user: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(SignupActivity.this, "Firestore Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     signupButton.setEnabled(true);
                 });
     }

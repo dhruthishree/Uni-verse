@@ -2,6 +2,7 @@ package com.universe.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -70,20 +71,35 @@ public class FindUsersActivity extends AppCompatActivity implements UserAdapter.
     }
 
     private void loadAllUsers() {
-        db.collection("users").limit(20).get().addOnSuccessListener(queryDocumentSnapshots -> {
-            userList.clear();
-            for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                User user = doc.toObject(User.class);
-                if (user.getUserId() != null && !user.getUserId().equals(currentUserId)) {
-                    userList.add(user);
-                }
-            }
-            adapter.notifyDataSetChanged();
-        });
+        db.collection("users")
+                .limit(50)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    userList.clear();
+                    for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        User user = doc.toObject(User.class);
+                        if (user.getUserId() == null) user.setUserId(doc.getId());
+                        
+                        if (user.getUserId() != null && !user.getUserId().equals(currentUserId)) {
+                            userList.add(user);
+                        }
+                    }
+                    if (userList.isEmpty()) {
+                        Toast.makeText(this, "No other users found. Found " + queryDocumentSnapshots.size() + " total docs.", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Log.d("FindUsers", "Found " + userList.size() + " users.");
+                    }
+                    adapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("FindUsers", "Error loading users", e);
+                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
     private void searchUsers(String query) {
-        String queryLower = query.toLowerCase();
+        String queryLower = query.toLowerCase().trim();
+        // Try searching by username_lowercase first
         db.collection("users")
                 .orderBy("username_lowercase")
                 .startAt(queryLower)
@@ -93,14 +109,54 @@ public class FindUsersActivity extends AppCompatActivity implements UserAdapter.
                     userList.clear();
                     for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         User user = doc.toObject(User.class);
+                        if (user.getUserId() == null) user.setUserId(doc.getId());
+                        
                         if (user.getUserId() != null && !user.getUserId().equals(currentUserId)) {
                             userList.add(user);
                         }
                     }
-                    adapter.notifyDataSetChanged();
+                    
+                    // Fallback: If no results by username, try searching by email
+                    if (userList.isEmpty()) {
+                        searchByEmail(queryLower);
+                    } else {
+                        adapter.notifyDataSetChanged();
+                    }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(FindUsersActivity.this, "Search failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Log.e("FindUsers", "Search failed", e);
+                    // If index is missing, it will fail here. Provide helpful message.
+                    if (e.getMessage() != null && e.getMessage().contains("index")) {
+                        Toast.makeText(this, "Search index is building. Try again in a minute.", Toast.LENGTH_LONG).show();
+                    }
+                    // Fallback to basic load
+                    loadAllUsers();
+                });
+    }
+
+    private void searchByEmail(String emailQuery) {
+        db.collection("users")
+                .orderBy("email")
+                .startAt(emailQuery)
+                .endAt(emailQuery + "\uf8ff")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        User user = doc.toObject(User.class);
+                        if (user.getUserId() == null) user.setUserId(doc.getId());
+                        if (user.getUserId() != null && !user.getUserId().equals(currentUserId)) {
+                            // Check for duplicates
+                            boolean exists = false;
+                            for (User u : userList) {
+                                if (u.getUserId().equals(user.getUserId())) {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                            if (!exists) userList.add(user);
+                        }
+                    }
+                    adapter.notifyDataSetChanged();
                 });
     }
 

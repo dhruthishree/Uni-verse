@@ -6,19 +6,11 @@
     android:layout_height="match_parent"
     android:background="#F0F4F3">
 
-    <!--
-        FIX: Replaced CollapsingToolbar (which caused overlap) with a simple
-        LinearLayout approach. The header is a plain dark card at the top,
-        and the content scrolls below it. No more overlap issues.
-    -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- HERO HEADER — dark teal with avatar + name + stats     -->
-        <!-- ═══════════════════════════════════════════════════════ -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,7 +19,6 @@
             android:paddingBottom="28dp"
             android:paddingHorizontal="16dp">
 
-            <!-- Settings button top-right -->
             <ImageButton
                 android:id="@+id/btn_settings"
                 android:layout_width="40dp"
@@ -39,7 +30,6 @@
                 android:src="@android:drawable/ic_menu_preferences"
                 app:tint="#FFFFFF" />
 
-            <!-- Center content -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -47,7 +37,6 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <!-- Avatar -->
                 <de.hdodenhof.circleimageview.CircleImageView
                     android:id="@+id/profile_image_large"
                     android:layout_width="100dp"
@@ -57,7 +46,6 @@
                     app:civ_border_width="3dp"
                     app:civ_circle_background_color="#d8e3df" />
 
-                <!-- Username -->
                 <TextView
                     android:id="@+id/profile_name"
                     android:layout_width="wrap_content"
@@ -68,7 +56,6 @@
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
-                <!-- Email -->
                 <TextView
                     android:id="@+id/profile_email"
                     android:layout_width="wrap_content"
@@ -78,7 +65,6 @@
                     android:textColor="#B2D8D8"
                     android:textSize="13sp" />
 
-                <!-- Streak badge pill -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -106,7 +92,6 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Stats row — fully inside header, no overlap -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -195,9 +180,6 @@
             </LinearLayout>
         </RelativeLayout>
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- WHITE CONTENT AREA — rounded top corners               -->
-        <!-- ═══════════════════════════════════════════════════════ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -207,7 +189,6 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="40dp">
 
-            <!-- Account Details card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -237,7 +218,6 @@
                         android:layout_marginVertical="12dp"
                         android:background="#E8EEEC" />
 
-                    <!-- Username row -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -285,7 +265,6 @@
                         android:layout_marginVertical="12dp"
                         android:background="#F0F4F3" />
 
-                    <!-- Email row -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -330,7 +309,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Daily Streak card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -396,13 +374,28 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Edit Profile button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_admin_dashboard"
+                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:text="Admin Dashboard"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:visibility="gone"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="16dp"
+                app:icon="@drawable/ic_settings"
+                app:iconGravity="textStart" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_edit_profile"
                 style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:text="Edit Profile"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
@@ -410,11 +403,10 @@
                 android:textStyle="bold"
                 app:backgroundTint="#415e66"
                 app:cornerRadius="16dp"
-                app:icon="@drawable/ic_archive"
+                app:icon="@drawable/ic_person"
                 app:iconGravity="textStart"
                 app:iconTint="#FFFFFF" />
 
-            <!-- Logout button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_logout"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"

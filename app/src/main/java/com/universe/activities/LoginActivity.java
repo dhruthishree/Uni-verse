@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -21,9 +22,8 @@ import com.universe.R;
 import com.universe.managers.StreakManager;
 
 /**
- * LoginActivity — handles user authentication.
- * ADDED: StreakManager.updateStreak() called after successful login.
- * All original logic unchanged.
+ * LoginActivity handles user authentication.
+ * Integrated with StreakManager to update login streaks.
  */
 public class LoginActivity extends AppCompatActivity {
 
@@ -46,7 +46,6 @@ public class LoginActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
-            // Already logged in — update streak even on auto-login
             StreakManager.updateStreak(currentUser.getUid());
             startActivity(new Intent(LoginActivity.this, MainActivity.class));
             finish();
@@ -103,17 +102,18 @@ public class LoginActivity extends AppCompatActivity {
     private void performEmailLogin(String email, String password) {
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
-                    progressBar.setVisibility(View.GONE);
                     if (task.isSuccessful()) {
-                        Toast.makeText(this, "Welcome back!", Toast.LENGTH_SHORT).show();
-                        // Update streak on login
-                        StreakManager.updateStreak(mAuth.getCurrentUser().getUid());
-                        startActivity(new Intent(this, MainActivity.class));
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user != null) {
+                            StreakManager.updateStreak(user.getUid());
+                        }
+                        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
                         finish();
                     } else {
-                        Toast.makeText(this,
-                                "Login failed: " + task.getException().getMessage(),
-                                Toast.LENGTH_LONG).show();
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(this, "Login failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                         loginButton.setEnabled(true);
                     }
                 });

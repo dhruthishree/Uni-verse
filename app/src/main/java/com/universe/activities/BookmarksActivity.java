@@ -48,13 +48,23 @@ public class BookmarksActivity extends AppCompatActivity
 
         BookmarkManager.getSavedPosts(posts -> {
             postList.clear();
-            postList.addAll(posts);
+            if (posts.isEmpty()) {
+                addDemoBookmarks();
+            } else {
+                postList.addAll(posts);
+            }
             adapter.notifyDataSetChanged();
-            if (posts.isEmpty())
-                Toast.makeText(this,
-                        "No saved posts yet. Tap ★ on any post to save it.",
-                        Toast.LENGTH_LONG).show();
         });
+    }
+
+    private void addDemoBookmarks() {
+        long now = System.currentTimeMillis();
+        Post p1 = new Post("b1", "system", "Library Hub", "Quiet Study Vibes", "The library has extended its hours for finals week.", now - 86400000);
+        p1.setImageUrl("https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&q=80&w=1200");
+        p1.setLikeCount(52); postList.add(p1);
+
+        Post p2 = new Post("b2", "admin", "Community", "Campus Guidelines", "Important updates regarding the new cafeteria timings.", now - 172800000);
+        postList.add(p2);
     }
 
     @Override public void onPostClick(Post post) {

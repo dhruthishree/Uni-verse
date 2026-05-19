@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,14 +30,7 @@ import java.util.List;
 
 /**
  * ChatListFragment — shows all conversations.
- *
- * FIX: Demo bots (Fest Assistant, Campus Support) were disappearing
- * when the user had real chats in Firestore because addDemoChats()
- * was only called inside the "else" branch (when Firestore returned empty).
- *
- * Fix: Demo bots are now ALWAYS pinned at the top of the list,
- * followed by real chats ordered by most recent message.
- * Original logic for loading real chats and blocked users is unchanged.
+ * Integrated with pinned demo bots and real-time chat updates.
  */
 public class ChatListFragment extends Fragment
         implements ChatContactAdapter.OnContactClickListener {
@@ -67,7 +61,12 @@ public class ChatListFragment extends Fragment
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
 
-        fetchBlockedUsersAndChats();
+        // Always add demo bots immediately
+        addDemoBots();
+
+        if (currentUserId != null) {
+            fetchBlockedUsersAndChats();
+        }
 
         fabAddChat.setOnClickListener(v ->
                 startActivity(new Intent(getActivity(), FindUsersActivity.class)));
@@ -79,6 +78,7 @@ public class ChatListFragment extends Fragment
         if (currentUserId == null) return;
         db.collection("users").document(currentUserId).get()
                 .addOnSuccessListener(doc -> {
+                    if (!isAdded()) return;
                     User user = doc.toObject(User.class);
                     if (user != null && user.getBlockedUsers() != null) {
                         blockedUsers = user.getBlockedUsers();
@@ -92,16 +92,19 @@ public class ChatListFragment extends Fragment
                 .whereArrayContains("participants", currentUserId)
                 .orderBy("lastMessageTime", Query.Direction.DESCENDING)
                 .addSnapshotListener((value, error) -> {
+                    if (error != null) {
+                        if (error.getMessage() != null && error.getMessage().contains("index")) {
+                            if (getContext() != null)
+                                Toast.makeText(getContext(), "Setting up database...", Toast.LENGTH_LONG).show();
+                        }
+                        return;
+                    }
                     if (!isAdded()) return;
 
                     chatList.clear();
-
-                    // FIX: ALWAYS add demo bots at the top first
-                    // They were disappearing when real chats existed
                     addDemoBots();
 
                     if (value != null && !value.isEmpty()) {
-                        // Add real chats below the demo bots
                         for (com.google.firebase.firestore.QueryDocumentSnapshot doc : value) {
                             ChatContact chat = doc.toObject(ChatContact.class);
                             chat.setChatRoomId(doc.getId());
@@ -117,8 +120,11 @@ public class ChatListFragment extends Fragment
                             }
                             chat.setOtherUserId(otherUserId);
 
-                            // Skip blocked users
-                            if (blockedUsers.contains(otherUserId)) continue;
+                            // Skip blocked or empty or demo bot IDs from Firestore to avoid duplication
+                            if (otherUserId.isEmpty() || otherUserId.equals("fest_bot") || 
+                                otherUserId.equals("campus_support") || blockedUsers.contains(otherUserId)) {
+                                continue;
+                            }
 
                             final ChatContact finalChat = chat;
                             final String finalOtherUid  = otherUserId;
@@ -127,7 +133,7 @@ public class ChatListFragment extends Fragment
                                     .addOnSuccessListener(userDoc -> {
                                         if (!isAdded()) return;
                                         finalChat.setOtherUserName(userDoc.getString("username"));
-                                        // Avoid duplicates (Firestore listener fires multiple times)
+                                        
                                         boolean alreadyAdded = false;
                                         for (ChatContact c : chatList) {
                                             if (finalOtherUid.equals(c.getOtherUserId())) {
@@ -142,30 +148,25 @@ public class ChatListFragment extends Fragment
                                     });
                         }
                     }
-
                     adapter.notifyDataSetChanged();
                 });
     }
 
-    /**
-     * Always-visible pinned demo bots at the top of the chat list.
-     * Added regardless of whether the user has real chats.
-     */
     private void addDemoBots() {
         ChatContact festBot = new ChatContact();
         festBot.setOtherUserId("fest_bot");
-        festBot.setOtherUserName("🎉 Fest Assistant");
+        festBot.setOtherUserName("🎉 Fest Assistant (AI)");
         festBot.setLastMessage("Ask me anything about campus events!");
         festBot.setLastMessageTime(System.currentTimeMillis());
-        festBot.setParticipants(Arrays.asList(currentUserId, "fest_bot"));
+        festBot.setParticipants(Arrays.asList(currentUserId != null ? currentUserId : "guest", "fest_bot"));
         chatList.add(festBot);
 
         ChatContact support = new ChatContact();
         support.setOtherUserId("campus_support");
-        support.setOtherUserName("🎓 Campus Support");
+        support.setOtherUserName("🎓 Campus Support (AI)");
         support.setLastMessage("How can I help you today?");
         support.setLastMessageTime(System.currentTimeMillis() - 3600000);
-        support.setParticipants(Arrays.asList(currentUserId, "campus_support"));
+        support.setParticipants(Arrays.asList(currentUserId != null ? currentUserId : "guest", "campus_support"));
         chatList.add(support);
     }
 

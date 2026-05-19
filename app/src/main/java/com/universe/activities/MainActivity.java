@@ -5,43 +5,55 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.onesignal.OneSignal;
+import com.google.firebase.firestore.SetOptions;
 import com.universe.R;
 import com.universe.fragments.ChatListFragment;
 import com.universe.fragments.DiscussionFragment;
 import com.universe.fragments.HomeFragment;
 import com.universe.fragments.MapsFragment;
 import com.universe.fragments.ProfileFragment;
+import com.universe.fragments.PyqFragment;
+import com.universe.models.User;
 import com.universe.managers.StreakManager;
 import com.universe.utils.ChatNotificationManager;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * MainActivity — adds OneSignal init + saves player ID to Firestore.
- *
- * ORIGINAL: bottom nav, fragment switching — unchanged.
- * ADDED:
- *   1. OneSignal.initWithContext() — initializes SDK
- *   2. Saves OneSignal Player ID to Firestore users/{uid}/oneSignalId
- *      so other users can send notifications to this device
- *   3. StreakManager + ChatNotificationManager (from previous version)
+ * MainActivity serves as the primary container for the app's core features.
+ * Custom implementation to support 6 items in the navigation bar.
+ * Integrated with OneSignal notifications and streak management.
  */
 public class MainActivity extends AppCompatActivity {
 
     private static final String POST_CHANNEL_ID = "new_post_channel";
     private static final String TAG = "MainActivity";
+
+    private LinearLayout navHome, navDiscussion, navPyq, navMaps, navChat, navProfile;
+    private List<LinearLayout> navItems = new ArrayList<>();
+    private int primaryColor, secondaryColor;
 
     private ListenerRegistration postListener;
     private long appOpenTime;
@@ -50,47 +62,48 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Security Check: Redirect to login if not authenticated
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_main);
 
         appOpenTime = System.currentTimeMillis();
         createPostNotificationChannel();
 
-        // ── OneSignal init (ADD THIS) ─────────────────────────────────────────
-        // Replace "YOUR_ONESIGNAL_APP_ID" with your actual App ID from OneSignal dashboard
-        // This is the SAME ID you put in app/build.gradle manifestPlaceholders
-        OneSignal.initWithContext(this,
-                "7d716017-3dc4-490c-9004-9650d30343ff");
-
-
-        // Save this device's OneSignal Player ID to Firestore
-        // Other users fetch this ID to send notifications to this device
+        // OneSignal Initialization
+        OneSignal.initWithContext(this, "7d716017-3dc4-490c-9004-9650d30343ff");
         savePlayerIdToFirestore();
-        // ─────────────────────────────────────────────────────────────────────
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);
+        primaryColor = ContextCompat.getColor(this, R.color.primary);
+        secondaryColor = ContextCompat.getColor(this, R.color.text_secondary);
 
+        navHome = findViewById(R.id.nav_home_custom);
+        navDiscussion = findViewById(R.id.nav_discussion_custom);
+        navPyq = findViewById(R.id.nav_pyq_custom);
+        navMaps = findViewById(R.id.nav_maps_custom);
+        navChat = findViewById(R.id.nav_chat_custom);
+        navProfile = findViewById(R.id.nav_profile_custom);
+
+        navItems.add(navHome);
+        navItems.add(navDiscussion);
+        navItems.add(navPyq);
+        navItems.add(navMaps);
+        navItems.add(navChat);
+        navItems.add(navProfile);
+
+        setupClickListeners();
+
+        // Initial fragment
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new HomeFragment())
-                    .commit();
+            selectNavItem(navHome, new HomeFragment());
         }
 
-        // ORIGINAL: bottom nav switching (unchanged)
-        bottomNav.setOnItemSelectedListener(item -> {
-            Fragment selectedFragment = null;
-            int id = item.getItemId();
-            if      (id == R.id.nav_home)       selectedFragment = new HomeFragment();
-            else if (id == R.id.nav_discussion) selectedFragment = new DiscussionFragment();
-            else if (id == R.id.nav_maps)       selectedFragment = new MapsFragment();
-            else if (id == R.id.nav_chat)       selectedFragment = new ChatListFragment();
-            else if (id == R.id.nav_profile)    selectedFragment = new ProfileFragment();
-            if (selectedFragment != null) {
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.fragment_container, selectedFragment).commit();
-            }
-            return true;
-        });
-
+        ensureUserProfileUpToDate();
         startNewPostListener();
     }
 
@@ -105,38 +118,103 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        ChatNotificationManager.clearActiveChatRoom();
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         if (postListener != null) postListener.remove();
         ChatNotificationManager.stop();
     }
 
-    /**
-     * Saves this device's OneSignal Player ID into Firestore.
-     * When someone messages this user, their ChatActivity reads this ID
-     * and calls NotificationHelper.sendToPlayer() to push a notification.
-     */
+    private void ensureUserProfileUpToDate() {
+        com.google.firebase.auth.FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection("users").document(user.getUid()).get().addOnSuccessListener(doc -> {
+                if (doc.exists()) {
+                    String username = doc.getString("username");
+                    String lower = doc.getString("username_lowercase");
+                    if (username != null && lower == null) {
+                        db.collection("users").document(user.getUid())
+                                .update("username_lowercase", username.toLowerCase());
+                    }
+                } else {
+                    // Create basic profile if missing
+                    User newUser = new User(user.getUid(), user.getDisplayName() != null ? user.getDisplayName() : "New User", user.getEmail(), System.currentTimeMillis());
+                    db.collection("users").document(user.getUid()).set(newUser);
+                }
+            }).addOnFailureListener(e -> Log.e(TAG, "Profile check failed: " + e.getMessage()));
+        }
+    }
+
     private void savePlayerIdToFirestore() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
 
-        // OneSignal Player ID (device token — unique per install)
-        String playerId = OneSignal.getUser().getPushSubscription().getId();
+        try {
+            String playerId = OneSignal.getUser().getPushSubscription().getId();
 
-        if (playerId != null && !playerId.isEmpty()) {
-            FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(uid)
-                    .update("oneSignalId", playerId)
-                    .addOnSuccessListener(a -> Log.d(TAG, "Player ID saved: " + playerId))
-                    .addOnFailureListener(e -> Log.e(TAG, "Failed to save player ID: " + e.getMessage()));
-        } else {
-            // Player ID might not be ready immediately — retry after 3 seconds
-            new android.os.Handler().postDelayed(this::savePlayerIdToFirestore, 3000);
+            if (playerId != null && !playerId.isEmpty()) {
+                FirebaseFirestore.getInstance()
+                        .collection("users")
+                        .document(uid)
+                        .update("oneSignalId", playerId)
+                        .addOnSuccessListener(a -> Log.d(TAG, "Player ID saved: " + playerId))
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG, "Failed to save player ID: " + e.getMessage());
+                            if (e.getMessage() != null && e.getMessage().contains("NOT_FOUND")) {
+                                // If doc doesn't exist, try setting it
+                                Map<String, Object> update = new HashMap<>();
+                                update.put("oneSignalId", playerId);
+                                FirebaseFirestore.getInstance().collection("users").document(uid)
+                                        .set(update, SetOptions.merge());
+                            }
+                        });
+            } else {
+                new android.os.Handler().postDelayed(this::savePlayerIdToFirestore, 5000);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "OneSignal not ready: " + e.getMessage());
+            new android.os.Handler().postDelayed(this::savePlayerIdToFirestore, 5000);
         }
     }
 
-    // ── New post notification (unchanged from previous version) ───────────────
+    private void setupClickListeners() {
+        navHome.setOnClickListener(v -> selectNavItem(navHome, new HomeFragment()));
+        navDiscussion.setOnClickListener(v -> selectNavItem(navDiscussion, new DiscussionFragment()));
+        navPyq.setOnClickListener(v -> selectNavItem(navPyq, new PyqFragment()));
+        navMaps.setOnClickListener(v -> selectNavItem(navMaps, new MapsFragment()));
+        navChat.setOnClickListener(v -> selectNavItem(navChat, new ChatListFragment()));
+        navProfile.setOnClickListener(v -> selectNavItem(navProfile, new ProfileFragment()));
+    }
+
+    private void selectNavItem(LinearLayout selectedItem, Fragment fragment) {
+        // Update UI for all items
+        for (LinearLayout item : navItems) {
+            boolean isSelected = (item == selectedItem);
+            int color = isSelected ? primaryColor : secondaryColor;
+            
+            // Find ImageView and TextView in the item
+            for (int i = 0; i < item.getChildCount(); i++) {
+                View child = item.getChildAt(i);
+                if (child instanceof ImageView) {
+                    ((ImageView) child).setImageTintList(ColorStateList.valueOf(color));
+                } else if (child instanceof TextView) {
+                    ((TextView) child).setTextColor(color);
+                }
+            }
+        }
+
+        // Switch Fragment
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
+    }
+
     private void startNewPostListener() {
         String currentUid = FirebaseAuth.getInstance().getUid();
         postListener = FirebaseFirestore.getInstance()

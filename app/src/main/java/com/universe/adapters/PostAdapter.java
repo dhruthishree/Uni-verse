@@ -3,6 +3,7 @@ package com.universe.adapters;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,32 +17,28 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.universe.R;
 import com.universe.activities.CreatePostActivity;
+import com.universe.activities.PostDetailActivity;
 import com.universe.activities.TrendingPostsActivity;
 import com.universe.managers.BookmarkManager;
 import com.universe.models.Post;
+import com.universe.models.Report;
 import com.universe.utils.TimeUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
- * PostAdapter — complete.
- *
- * FIX for edit/delete not showing:
- *   1. btn_more is now a TextView ("⋮") not an ImageView (ic_menu_more was
- *      nearly invisible on white card backgrounds).
- *   2. PostViewHolder.btnMore is now typed as TextView, not ImageView.
- *   3. Owner check logs to help debug if still not showing.
- *   4. Demo posts (userId = "system", "nasa_api") correctly show INVISIBLE
- *      menu since they're not owned by the logged-in user — this is correct.
- *      The menu will appear on posts YOU created via the + button.
+ * PostAdapter — displays posts with interactions (like, comment, bookmark, report).
+ * Integrated with owner menus and trending score sync.
  */
 public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder> {
 
@@ -73,91 +70,93 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         Post post  = postList.get(position);
         Context ctx = holder.itemView.getContext();
 
-        // ── Text fields ───────────────────────────────────────────────────────
         holder.userName.setText(post.getUsername() != null ? post.getUsername() : "");
         holder.postTitle.setText(post.getTitle() != null ? post.getTitle() : "");
         holder.postDesc.setText(post.getDescription() != null ? post.getDescription() : "");
         holder.likeCount.setText(post.getLikeCount() + " likes");
 
-        // ── Timestamp ─────────────────────────────────────────────────────────
         if (holder.postTimestamp != null) {
             holder.postTimestamp.setText(TimeUtils.getRelativeTime(post.getTimestamp()));
         }
 
-        // ── Like heart color ──────────────────────────────────────────────────
-        boolean isLiked = post.getLikedBy() != null
-                && currentUserId != null
-                && post.getLikedBy().contains(currentUserId);
-        holder.btnLike.setColorFilter(ctx.getResources().getColor(
-                isLiked ? android.R.color.holo_red_dark : R.color.primary));
+        // Verified Badge logic
+        FirebaseFirestore.getInstance().collection("users").document(post.getUserId()).get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        Boolean isVerified = doc.getBoolean("isVerified");
+                        if (isVerified != null && isVerified) {
+                            holder.userName.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_verified, 0);
+                            holder.userName.setCompoundDrawablePadding(8);
+                        } else {
+                            holder.userName.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+                        }
+                    }
+                });
 
-        // ── Bookmark visual state ─────────────────────────────────────────────
+        // Like status check
+        boolean isLiked = post.getLikedBy() != null && currentUserId != null && post.getLikedBy().contains(currentUserId);
+        holder.btnLike.setColorFilter(isLiked ? Color.RED : ctx.getResources().getColor(R.color.primary));
+
+        // Bookmark visual state
         if (holder.btnBookmark != null && post.getPostId() != null) {
             BookmarkManager.isPostSaved(post.getPostId(), isSaved ->
                     updateBookmarkIcon(holder.btnBookmark, isSaved));
         }
 
-        // ── ⋮ Edit/Delete menu — owner only ───────────────────────────────────
-        // FIX: btnMore is now a TextView so "⋮" is always clearly visible.
-        // It's INVISIBLE (not GONE) for non-owners so layout stays stable.
+        // Edit/Delete/Report menu
         if (holder.btnMore != null) {
             String postOwnerId = post.getUserId();
-            boolean isOwner    = currentUserId != null
-                    && postOwnerId != null
-                    && currentUserId.equals(postOwnerId);
+            boolean isOwner    = currentUserId != null && postOwnerId != null && currentUserId.equals(postOwnerId);
 
-            holder.btnMore.setVisibility(isOwner ? View.VISIBLE : View.INVISIBLE);
-
-            if (isOwner) {
-                holder.btnMore.setOnClickListener(v -> {
-                    PopupMenu popup = new PopupMenu(ctx, holder.btnMore);
+            holder.btnMore.setOnClickListener(v -> {
+                PopupMenu popup = new PopupMenu(ctx, holder.btnMore);
+                if (isOwner) {
                     popup.getMenu().add(0, 1, 0, "✏️  Edit post");
                     popup.getMenu().add(0, 2, 1, "🗑️  Delete post");
-                    popup.setOnMenuItemClickListener(item -> {
-                        if (item.getItemId() == 1) {
-                            // EDIT: open CreatePostActivity pre-filled
-                            Intent intent = new Intent(ctx, CreatePostActivity.class);
-                            intent.putExtra("post", post);
-                            intent.putExtra("mode", "edit");
-                            ctx.startActivity(intent);
-                            return true;
-                        } else if (item.getItemId() == 2) {
-                            // DELETE with confirm dialog
-                            new AlertDialog.Builder(ctx)
-                                    .setTitle("Delete Post")
-                                    .setMessage("This cannot be undone. Delete this post?")
-                                    .setPositiveButton("Delete", (d, w) -> {
-                                        if (post.getPostId() == null) return;
-                                        FirebaseFirestore.getInstance()
-                                                .collection("posts")
-                                                .document(post.getPostId())
-                                                .delete()
-                                                .addOnSuccessListener(unused -> {
-                                                    int idx = postList.indexOf(post);
-                                                    if (idx >= 0) {
-                                                        postList.remove(idx);
-                                                        notifyItemRemoved(idx);
-                                                        notifyItemRangeChanged(idx, postList.size());
-                                                    }
-                                                    Toast.makeText(ctx, "Post deleted",
-                                                            Toast.LENGTH_SHORT).show();
-                                                })
-                                                .addOnFailureListener(e ->
-                                                        Toast.makeText(ctx, "Delete failed: " + e.getMessage(),
-                                                                Toast.LENGTH_SHORT).show());
-                                    })
-                                    .setNegativeButton("Cancel", null)
-                                    .show();
-                            return true;
-                        }
-                        return false;
-                    });
-                    popup.show();
+                }
+                popup.getMenu().add(0, 3, 2, "🚩  Report post");
+                
+                popup.setOnMenuItemClickListener(item -> {
+                    if (item.getItemId() == 1) {
+                        Intent intent = new Intent(ctx, CreatePostActivity.class);
+                        intent.putExtra("post", post);
+                        intent.putExtra("mode", "edit");
+                        ctx.startActivity(intent);
+                        return true;
+                    } else if (item.getItemId() == 2) {
+                        new AlertDialog.Builder(ctx)
+                                .setTitle("Delete Post")
+                                .setMessage("This cannot be undone. Delete this post?")
+                                .setPositiveButton("Delete", (d, w) -> {
+                                    if (post.getPostId() == null) return;
+                                    FirebaseFirestore.getInstance()
+                                            .collection("posts")
+                                            .document(post.getPostId())
+                                            .delete()
+                                            .addOnSuccessListener(unused -> {
+                                                int idx = postList.indexOf(post);
+                                                if (idx >= 0) {
+                                                    postList.remove(idx);
+                                                    notifyItemRemoved(idx);
+                                                    notifyItemRangeChanged(idx, postList.size());
+                                                }
+                                                Toast.makeText(ctx, "Post deleted", Toast.LENGTH_SHORT).show();
+                                            });
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                        return true;
+                    } else if (item.getItemId() == 3) {
+                        showReportDialog(post, ctx);
+                        return true;
+                    }
+                    return false;
                 });
-            }
+                popup.show();
+            });
         }
 
-        // ── Image loading ─────────────────────────────────────────────────────
+        // Image loading
         if (post.getImageUrl() != null && !post.getImageUrl().isEmpty()) {
             holder.postImage.setVisibility(View.VISIBLE);
             Glide.with(ctx)
@@ -169,29 +168,23 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                     .into(holder.postImage);
         } else {
             holder.postImage.setVisibility(View.GONE);
-            holder.postImage.setImageDrawable(null);
         }
 
-        // ── Profile click ─────────────────────────────────────────────────────
+        // Profile click
         View.OnClickListener profileClick = v -> {
             if (post.getUserId() != null) listener.onProfileClick(post.getUserId());
         };
         holder.userImage.setOnClickListener(profileClick);
         holder.userName.setOnClickListener(profileClick);
 
-        // ── Post detail click ─────────────────────────────────────────────────
+        // Post detail click
         holder.itemView.setOnClickListener(v -> listener.onPostClick(post));
 
-        // ── Like logic + score sync ───────────────────────────────────────────
+        // Like logic
         holder.btnLike.setOnClickListener(v -> {
-            if (currentUserId == null) {
-                Toast.makeText(ctx, "Login to like posts!", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (post.getPostId() == null) return;
+            if (currentUserId == null || post.getPostId() == null) return;
             FirebaseFirestore db = FirebaseFirestore.getInstance();
-            boolean currentlyLiked = post.getLikedBy() != null
-                    && post.getLikedBy().contains(currentUserId);
+            boolean currentlyLiked = post.getLikedBy() != null && post.getLikedBy().contains(currentUserId);
             if (currentlyLiked) {
                 db.collection("posts").document(post.getPostId())
                         .update("likedBy", FieldValue.arrayRemove(currentUserId),
@@ -211,7 +204,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             notifyItemChanged(position);
         });
 
-        // ── Share post ────────────────────────────────────────────────────────
+        // Share post
         if (holder.btnShare != null) {
             holder.btnShare.setOnClickListener(v -> {
                 String shareText = "Check this post on Uni-Verse!\n\n"
@@ -224,7 +217,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             });
         }
 
-        // ── Bookmark toggle ───────────────────────────────────────────────────
+        // Bookmark toggle
         if (holder.btnBookmark != null && post.getPostId() != null) {
             holder.btnBookmark.setOnClickListener(v -> {
                 BookmarkManager.isPostSaved(post.getPostId(), isSaved -> {
@@ -245,24 +238,38 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
     private void updateBookmarkIcon(ImageView btn, boolean isSaved) {
         if (isSaved) {
             btn.setImageResource(android.R.drawable.btn_star_big_on);
-            btn.setColorFilter(0xFFFF9800); // orange = saved
+            btn.setColorFilter(0xFFFF9800); 
         } else {
             btn.setImageResource(android.R.drawable.btn_star_big_off);
-            btn.setColorFilter(0xFF9E9E9E); // grey = unsaved
+            btn.setColorFilter(0xFF9E9E9E); 
         }
+    }
+
+    private void showReportDialog(Post post, Context context) {
+        String[] reasons = {"Spam", "Harassment", "Inappropriate Content", "Misinformation"};
+        new MaterialAlertDialogBuilder(context)
+                .setTitle("Report Post")
+                .setItems(reasons, (dialog, which) -> {
+                    submitReport(post, reasons[which], context);
+                }).show();
+    }
+
+    private void submitReport(Post post, String reason, Context context) {
+        if (currentUserId == null) return;
+        String reportId = UUID.randomUUID().toString();
+        Report report = new Report(reportId, currentUserId, post.getPostId(), "post", reason, System.currentTimeMillis());
+        FirebaseFirestore.getInstance().collection("reports").document(reportId).set(report)
+                .addOnSuccessListener(aVoid -> Toast.makeText(context, "Reported successfully", Toast.LENGTH_SHORT).show())
+                .addOnFailureListener(e -> Toast.makeText(context, "Report failed", Toast.LENGTH_SHORT).show());
     }
 
     @Override
     public int getItemCount() { return postList.size(); }
 
     static class PostViewHolder extends RecyclerView.ViewHolder {
-        // ORIGINAL
         CircleImageView userImage;
-        TextView userName, postTitle, postDesc, likeCount;
+        TextView userName, postTitle, postDesc, likeCount, postTimestamp, btnMore;
         ImageView postImage, btnLike, btnComment, btnShare, btnBookmark;
-        // NEW
-        TextView postTimestamp;
-        TextView btnMore;   // FIX: TextView not ImageView — "⋮" emoji is clearly visible
 
         public PostViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -277,7 +284,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             btnShare      = itemView.findViewById(R.id.btn_share);
             btnBookmark   = itemView.findViewById(R.id.btn_bookmark);
             postTimestamp = itemView.findViewById(R.id.post_timestamp);
-            btnMore       = itemView.findViewById(R.id.btn_more); // TextView
+            btnMore       = itemView.findViewById(R.id.btn_more);
         }
     }
 }

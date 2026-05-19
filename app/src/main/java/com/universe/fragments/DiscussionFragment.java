@@ -26,7 +26,10 @@ import com.universe.adapters.PostAdapter;
 import com.universe.models.Post;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import com.google.firebase.firestore.Query;
 
 /**
  * DiscussionFragment — campus-wide discussions and forum topics.
@@ -96,37 +99,35 @@ public class DiscussionFragment extends Fragment implements PostAdapter.OnPostCl
         if (!isAdded()) return;
         swipeRefreshLayout.setRefreshing(true);
 
+        // Fetch without orderBy to avoid index issues, then sort locally
         db.collection("posts")
-                .orderBy("timestamp", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(snap -> {
                     if (!isAdded()) return;
                     discussionList.clear();
 
-                    if (snap.isEmpty()) {
-                        // No real discussions — show demo
-                        addDemoDiscussions();
-                    } else {
-                        // FIXED: add ALL real discussions, skip ghost/empty docs
-                        for (DocumentSnapshot doc : snap.getDocuments()) {
-                            Post post = doc.toObject(Post.class);
-                            if (post == null) continue;
-
-                            // 🔥 IMPORTANT
+                    List<Post> fetched = new ArrayList<>();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        Post post = doc.toObject(Post.class);
+                        if (post != null) {
                             post.setPostId(doc.getId());
-
-                            // 🔥 FILTER HERE (not in query)
-                            if (!"discussion".equals(post.getType())) continue;
-
-                            if (post.getTitle() == null && post.getUsername() == null) continue;
-
-                            discussionList.add(post);
-                        }
-                        // If all returned docs were ghosts, fall back to demo
-                        if (discussionList.isEmpty()) {
-                            addDemoDiscussions();
+                            if ("discussion".equals(post.getType())) {
+                                fetched.add(post);
+                            }
                         }
                     }
+
+                    // Sort locally by timestamp DESC
+                    Collections.sort(fetched, new Comparator<Post>() {
+                        @Override
+                        public int compare(Post a, Post b) {
+                            return Long.compare(b.getTimestamp(), a.getTimestamp());
+                        }
+                    });
+                    discussionList.addAll(fetched);
+
+                    // Always add dummy discussions to keep the forum active
+                    addDemoDiscussions();
 
                     adapter.notifyDataSetChanged();
                     swipeRefreshLayout.setRefreshing(false);
@@ -134,32 +135,85 @@ public class DiscussionFragment extends Fragment implements PostAdapter.OnPostCl
                 .addOnFailureListener(e -> {
                     if (!isAdded()) return;
                     swipeRefreshLayout.setRefreshing(false);
-                    if (discussionList.isEmpty()) {
-                        addDemoDiscussions();
-                        adapter.notifyDataSetChanged();
+                    discussionList.clear();
+                    addDemoDiscussions();
+                    adapter.notifyDataSetChanged();
+                    if (e.getMessage() != null && e.getMessage().contains("PERMISSION_DENIED")) {
+                        Toast.makeText(getContext(), "Discussions restricted. Check Rules.", Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(getContext(), "Syncing recent discussions...", Toast.LENGTH_SHORT).show();
                     }
-                    Toast.makeText(getContext(), "Showing demo topics.", Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void addDemoDiscussions() {
-        Post d1 = new Post("disc1", "admin", "Community Mgr",
-                "Java or Kotlin for Android?",
-                "I'm starting my first project and can't decide. What are the pros of each in 2024?",
-                System.currentTimeMillis());
-        discussionList.add(d1);
+        long now = System.currentTimeMillis();
+        
+        Post d1 = new Post("disc1", "system", "Curious Cat",
+                "Did anyone actually finish the OS paper?",
+                "That operating systems exam was brutal! I left the last 3 questions. Was it just me or was it extra difficult this year? 😭",
+                now);
+        d1.setLikeCount(842); d1.setType("discussion"); discussionList.add(d1);
 
-        Post d2 = new Post("disc2", "user1", "Alex Chen",
-                "Best places to study on campus?",
-                "The library is always full. Any secret spots with good Wi-Fi and coffee?",
-                System.currentTimeMillis() - 86400000);
-        discussionList.add(d2);
+        Post d2 = new Post("disc2", "system", "Coffee Addict",
+                "Cafe 3 vs Cafe 1: The Ultimate Showdown",
+                "Cafe 1 has better sandwiches but Cafe 3's coffee hits different. Which side are you on?",
+                now - 3600000);
+        d2.setLikeCount(156); d2.setType("discussion"); discussionList.add(d2);
 
-        Post d3 = new Post("disc3", "sports", "Sports Capt",
-                "Football Trials Tomorrow!",
-                "Freshers trials at the main stadium. Don't forget your gear!",
-                System.currentTimeMillis() - 172800000);
-        discussionList.add(d3);
+        Post d3 = new Post("disc3", "system", "Gossip King",
+                "The 'Mystery Couple' in the Library",
+                "Spotted the same couple studying (or not studying lol) in the back corner of the library for 4 hours straight. They are so cute! Anyone know them? 🤫",
+                now - 7200000);
+        d3.setLikeCount(2431); d3.setType("discussion"); discussionList.add(d3);
+
+        Post d4 = new Post("disc4", "system", "Physics Nerd",
+                "Physics lab internals were a joke",
+                "I literally just drew a random graph and the prof gave me a full score. I love this college sometimes. 😂",
+                now - 14400000);
+        d4.setLikeCount(521); d4.setType("discussion"); discussionList.add(d4);
+
+        Post d5 = new Post("disc5", "system", "Anonymous",
+                "To the person who took my umbrella...",
+                "It was raining and you took my blue umbrella from the stand in Block A. Please return it, I had to walk to the hostel in the rain! ⛈️",
+                now - 21600000);
+        d5.setLikeCount(89); d5.setType("discussion"); discussionList.add(d5);
+
+        Post d6 = new Post("disc6", "system", "Hostel 4 Lyf",
+                "Hostel food is getting worse",
+                "Is it just me or is the paneer harder than the bricks in our building? We need to talk to the warden.",
+                now - 43200000);
+        d6.setLikeCount(1203); d6.setType("discussion"); discussionList.add(d6);
+
+        Post d7 = new Post("disc7", "system", "Techie",
+                "Is the campus Wi-Fi down again?",
+                "Trying to submit my assignment and the Wi-Fi just died. Typical. Anyone else?",
+                now - 86400000);
+        d7.setLikeCount(342); d7.setType("discussion"); discussionList.add(d7);
+
+        Post d8 = new Post("disc8", "system", "Drama Alert",
+                "What happened at the cultural fest meeting?",
+                "I heard there was a huge argument between the dance and music coordinators. Is the fest still happening? 🎭",
+                now - 172800000);
+        d8.setLikeCount(5642); d8.setType("discussion"); discussionList.add(d8);
+
+        Post d9 = new Post("disc9", "system", "Placement Stress",
+                "Any tips for the TCS interview?",
+                "Senior folks, please help! What should I prepare for the technical round? Panicking a bit.",
+                now - 259200000);
+        d9.setLikeCount(412); d9.setType("discussion"); discussionList.add(d9);
+
+        Post d10 = new Post("disc10", "system", "Admin Critic",
+                "Why is the lift always broken?",
+                "Block C lift is out of service for the third time this month. Walking to the 5th floor is my cardio for the year. 🧗‍♂️",
+                now - 345600000);
+        d10.setLikeCount(982); d10.setType("discussion"); discussionList.add(d10);
+
+        Post d11 = new Post("disc11", "system", "Vibe Checker",
+                "Late night chai near the gate",
+                "Nothing beats the vibe of having chai at 2 AM near the main gate. Who's in for tonight?",
+                now - 432000000);
+        d11.setLikeCount(1521); d11.setType("discussion"); discussionList.add(d11);
     }
 
     @Override

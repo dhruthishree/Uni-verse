@@ -28,4 +28,13 @@
     <string name="contact_anti_ragging_helpline">Anti-Ragging Helpline</string>
     <string name="contact_anti_ragging_helpline_phone">1800-180-5522</string>
     <string name="emergency_contacts_footer">Created for UNI support by UniVerse team to make ur uni life a bit more easier</string>
+
+    <!-- Archive & PYQ -->
+    <string name="search_subject">Search Subject...</string>
+    <string name="branch">Branch</string>
+    <string name="sem">Sem</string>
+    <string name="year">Year</string>
+    <string name="clear">Clear</string>
+    <string name="no_pyqs_found">No PYQs found</string>
+    <string name="upload_pyq">Upload PYQ</string>
 </resources>

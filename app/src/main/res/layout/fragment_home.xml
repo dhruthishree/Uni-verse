@@ -21,15 +21,11 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- ════════════════════════════════════════════════ -->
-                <!-- Header: Uni-Verse title + Search + 🔥 + 🔖      -->
-                <!-- ════════════════════════════════════════════════ -->
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp">
 
-                    <!-- ORIGINAL: app title -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -39,7 +35,6 @@
                         android:textSize="28sp"
                         android:fontFamily="sans-serif-black" />
 
-                    <!-- NEW: icon buttons top-right -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -48,7 +43,6 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Search icon -->
                         <ImageView
                             android:id="@+id/btn_search_posts"
                             android:layout_width="36dp"
@@ -58,7 +52,6 @@
                             android:contentDescription="Search Posts"
                             app:tint="@color/primary" />
 
-                        <!-- 🔥 Trending (using flame color tint on star icon) -->
                         <TextView
                             android:id="@+id/btn_trending"
                             android:layout_width="36dp"
@@ -69,7 +62,6 @@
                             android:textSize="20sp"
                             android:contentDescription="Trending" />
 
-                        <!-- 🔖 Bookmarks -->
                         <ImageView
                             android:id="@+id/btn_bookmarks"
                             android:layout_width="36dp"
@@ -83,9 +75,6 @@
                     </LinearLayout>
                 </RelativeLayout>
 
-                <!-- ════════════════════════════════════════════════ -->
-                <!-- ORIGINAL: Event of the Week                    -->
-                <!-- ════════════════════════════════════════════════ -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -147,9 +136,90 @@
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- ════════════════════════════════════════════════ -->
-                <!-- ORIGINAL: Trending Topics                       -->
-                <!-- ════════════════════════════════════════════════ -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Quick Actions"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="12dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="24dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_pyq_archive"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="#E0E0E0">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp"
+                            android:gravity="center">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@android:drawable/ic_menu_agenda"
+                                app:tint="@color/primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PYQ Archive"
+                                android:layout_marginTop="8dp"
+                                android:textStyle="bold"
+                                android:textColor="@color/primary" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_upload_pyq"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="#E0E0E0">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp"
+                            android:gravity="center">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@android:drawable/ic_menu_upload"
+                                app:tint="@color/primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Upload PYQ"
+                                android:layout_marginTop="8dp"
+                                android:textStyle="bold"
+                                android:textColor="@color/primary" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -164,12 +234,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="24dp"
-                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                    android:layout_marginBottom="24dp" />
 
-                <!-- ════════════════════════════════════════════════ -->
-                <!-- ORIGINAL: Recent Posts feed                     -->
-                <!-- ════════════════════════════════════════════════ -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -189,7 +255,6 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- ORIGINAL: FAB -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_create_post"
             android:layout_width="wrap_content"

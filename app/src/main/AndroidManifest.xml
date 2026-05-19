@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- ORIGINAL PERMISSIONS (unchanged) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -9,26 +8,23 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
-    <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- NEW: Required for showing push notifications on Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher_foreground"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/ic_launcher_foreground"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.UniVerse">
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_API_KEY_HERE" />
+            android:value="${maps_api_key}" />
 
-        <!-- ORIGINAL ACTIVITIES (all unchanged) -->
         <activity
-            android:name=".activities.LoginActivity"
+            android:name="com.universe.activities.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,44 +32,47 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".activities.SignupActivity" />
-        <activity android:name=".activities.MainActivity" />
-        <activity android:name=".activities.CreatePostActivity" />
-        <activity android:name=".activities.PostDetailActivity" />
-        <activity android:name=".activities.ChatActivity" />
-        <activity android:name=".activities.BlockedUsersActivity" />
-        <activity android:name=".activities.EditProfileActivity" />
-        <activity android:name=".activities.ChangePasswordActivity" />
-        <activity android:name=".activities.AboutActivity" />
-        <activity android:name=".activities.UserProfileActivity" />
-        <activity android:name=".activities.FindUsersActivity" />
-        <activity android:name=".activities.EmergencyContactsActivity" />
+        <activity android:name="com.universe.activities.LoginActivity" />
+        <activity android:name="com.universe.activities.SignupActivity" />
+        <activity android:name="com.universe.activities.MainActivity" />
+        <activity android:name="com.universe.activities.CreatePostActivity" />
+        <activity android:name="com.universe.activities.PostDetailActivity" />
+        <activity android:name="com.universe.activities.ChatActivity" />
+        <activity android:name="com.universe.activities.BlockedUsersActivity" />
+        <activity android:name="com.universe.activities.EditProfileActivity" />
+        <activity android:name="com.universe.activities.ChangePasswordActivity" />
+        <activity android:name="com.universe.activities.AboutActivity" />
+        <activity android:name="com.universe.activities.UserProfileActivity" />
+        <activity android:name="com.universe.activities.FindUsersActivity" />
+        <activity android:name="com.universe.activities.EmergencyContactsActivity" />
+        
+        <activity android:name="com.universe.activities.ArchiveActivity" />
+        <activity android:name="com.universe.activities.UploadActivity" />
+        <activity android:name="com.universe.activities.PdfViewerActivity" />
 
-        <!-- Legacy activities (unchanged) -->
-        <activity android:name=".activities.HomeActivity" />
-        <activity android:name=".activities.DiscussionActivity" />
-        <activity android:name=".activities.ArchiveActivity" />
-        <activity android:name=".activities.UploadActivity" />
-        <activity android:name=".activities.ProfileActivity" />
-        <activity android:name=".activities.ChatListActivity" />
-        <activity android:name=".activities.SettingsActivity" />
+        <activity android:name="com.universe.activities.AdminDashboardActivity" />
+        <activity android:name="com.universe.activities.UserManagementActivity" />
+        <activity android:name="com.universe.activities.ReportManagementActivity" />
+        <activity android:name="com.universe.activities.AuditLogsActivity" />
 
-        <!-- NEW ACTIVITIES -->
-        <activity android:name=".activities.TrendingPostsActivity" />
-        <activity android:name=".activities.BookmarksActivity" />
-        <activity android:name=".activities.SearchPostsActivity" />
-        <activity android:name=".activities.HashtagActivity" />
+        <activity android:name="com.universe.activities.HomeActivity" />
+        <activity android:name="com.universe.activities.DiscussionActivity" />
+        <activity android:name="com.universe.activities.ProfileActivity" />
+        <activity android:name="com.universe.activities.ChatListActivity" />
+        <activity android:name="com.universe.activities.SettingsActivity" />
 
-        <!-- NEW SERVICE: Firebase Cloud Messaging -->
+        <activity android:name="com.universe.activities.TrendingPostsActivity" />
+        <activity android:name="com.universe.activities.BookmarksActivity" />
+        <activity android:name="com.universe.activities.SearchPostsActivity" />
+        <activity android:name="com.universe.activities.HashtagActivity" />
+
         <service
-            android:name=".services.MyFirebaseMessagingService"
+            android:name="com.universe.services.MyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
-
 
     </application>
 

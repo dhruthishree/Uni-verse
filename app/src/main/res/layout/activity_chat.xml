@@ -10,7 +10,7 @@
         android:id="@+id/chat_header"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        app:cardElevation="4dp"
+        app:cardElevation="2dp"
         app:cardCornerRadius="0dp">
 
         <LinearLayout
@@ -19,7 +19,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
-            android:background="@color/white">
+            android:background="@color/background_light">
 
             <ImageView
                 android:id="@+id/btn_back_chat"
@@ -68,10 +68,86 @@
         android:id="@+id/chatRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/input_container"
+        android:layout_above="@+id/extra_features_container"
         android:layout_below="@id/chat_header"
         android:clipToPadding="false"
         android:padding="12dp" />
+
+    <!-- Extra Features: Typing Indicator and Quick Replies -->
+    <LinearLayout
+        android:id="@+id/extra_features_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@id/input_container"
+        android:orientation="vertical"
+        android:background="@android:color/transparent">
+
+        <TextView
+            android:id="@+id/tvTypingIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="Bot is typing..."
+            android:textColor="@color/primary"
+            android:textSize="12sp"
+            android:textStyle="italic"
+            android:visibility="gone" />
+
+        <HorizontalScrollView
+            android:id="@+id/horizontalQuickReplies"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupQuickReplies"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                app:singleLine="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipHelp"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="💡 Help" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipJoke"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🎭 Joke" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMotivate"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✨ Motivate" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPyq"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📚 PYQs" />
+                
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipClear"
+                    style="@style/Widget.MaterialComponents.Chip.Action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🧹 Clear History" />
+
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/input_container"
@@ -103,7 +179,7 @@
                 android:maxLines="4"
                 android:minHeight="48dp"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
 
         </LinearLayout>
 
